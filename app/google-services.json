@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "122598871444",
+    "project_id": "marlonbros",
+    "storage_bucket": "marlonbros.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:122598871444:android:d6f53be8c9fa307f857f81",
+        "android_client_info": {
+          "package_name": "com.example.marlonbros"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCFcnu3iYV3XOUpfip_0he4CzeMlDyNJyE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

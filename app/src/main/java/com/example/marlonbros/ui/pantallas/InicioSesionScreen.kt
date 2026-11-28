@@ -10,15 +10,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,11 +30,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.datos.AuthViewModel
+import com.example.marlonbros.datos.Usuario
 import com.example.marlonbros.ui.componentes.BotonDegradado
 import com.example.marlonbros.ui.componentes.CampoNeon
 import com.example.marlonbros.ui.componentes.EncabezadoMarca
@@ -42,20 +51,22 @@ import com.example.marlonbros.ui.theme.Cian
 import com.example.marlonbros.ui.theme.FondoTarjeta
 import com.example.marlonbros.ui.theme.MarlonBrosTheme
 
-/**
- * Inicio de sesión compartido por empleado y cliente (solo diseño, sin autenticación).
- * Solo cambia el [subtitulo] bajo "MARLON BROS".
- * [onConectar] y [onRegistrarse] los decide la navegación.
- */
 @Composable
 fun InicioSesionScreen(
     subtitulo: String,
-    onConectar: () -> Unit = {},
+    rolEsperado: String? = null,
+    authViewModel: AuthViewModel = viewModel(),
+    onLoginExitoso: (Usuario) -> Unit = {},
     onRegistrarse: () -> Unit = {},
     onOlvideContrasena: () -> Unit = {}
 ) {
+    val estado by authViewModel.estado.collectAsState()
     var correo by rememberSaveable { mutableStateOf("") }
     var contrasena by rememberSaveable { mutableStateOf("") }
+
+    DisposableEffect(Unit) {
+        onDispose { authViewModel.limpiarMensajes() }
+    }
 
     FondoCuadricula {
         Column(
@@ -87,13 +98,19 @@ fun InicioSesionScreen(
                 PestanasNeon(
                     pestanas = listOf("Iniciar Sesión", "Registrarse"),
                     seleccionada = 0,
-                    onSeleccionar = { if (it == 1) onRegistrarse() }
+                    onSeleccionar = { if (it == 1 && !estado.cargando) onRegistrarse() }
                 )
-                Column(Modifier.padding(horizontal = 24.dp, vertical = 24.dp)) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     CampoNeon(
                         etiqueta = "CORREO ELECTRÓNICO",
                         valor = correo,
-                        onValorChange = { correo = it },
+                        onValorChange = {
+                            correo = it
+                            if (estado.error != null) authViewModel.limpiarMensajes()
+                        },
                         marcador = "jugador@neonlink.com",
                         icono = IconosMarlon.Correo,
                         keyboardOptions = KeyboardOptions(
@@ -105,7 +122,10 @@ fun InicioSesionScreen(
                     CampoNeon(
                         etiqueta = "CONTRASEÑA",
                         valor = contrasena,
-                        onValorChange = { contrasena = it },
+                        onValorChange = {
+                            contrasena = it
+                            if (estado.error != null) authViewModel.limpiarMensajes()
+                        },
                         marcador = "••••••••",
                         icono = IconosMarlon.Candado,
                         keyboardOptions = KeyboardOptions(
@@ -116,6 +136,7 @@ fun InicioSesionScreen(
                     )
                     TextButton(
                         onClick = onOlvideContrasena,
+                        enabled = !estado.cargando,
                         modifier = Modifier.align(Alignment.End)
                     ) {
                         Text(
@@ -124,8 +145,38 @@ fun InicioSesionScreen(
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
+
+                    estado.error?.let { mensajeError ->
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = mensajeError,
+                            color = Color(0xFFFF5252),
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
                     Spacer(Modifier.height(16.dp))
-                    BotonDegradado(texto = "CONECTAR", onClick = onConectar)
+
+                    if (estado.cargando) {
+                        CircularProgressIndicator(
+                            color = Cian,
+                            modifier = Modifier.size(40.dp)
+                        )
+                    } else {
+                        BotonDegradado(
+                            texto = "CONECTAR",
+                            onClick = {
+                                authViewModel.iniciarSesion(
+                                    correo = correo,
+                                    contrasena = contrasena,
+                                    rolEsperado = rolEsperado,
+                                    onExito = onLoginExitoso
+                                )
+                            }
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
                 }
             }
@@ -133,21 +184,35 @@ fun InicioSesionScreen(
     }
 }
 
-/** Inicio de sesión de empleado (References/inicioEmpleado.png). */
 @Composable
 fun InicioEmpleadoScreen(
-    onConectar: () -> Unit = {},
+    authViewModel: AuthViewModel = viewModel(),
+    onLoginExitoso: (Usuario) -> Unit = {},
     onRegistrarse: () -> Unit = {},
     onOlvideContrasena: () -> Unit = {}
-) = InicioSesionScreen("PRECISION IN MOTION", onConectar, onRegistrarse, onOlvideContrasena)
+) = InicioSesionScreen(
+    subtitulo = "PRECISION IN MOTION",
+    rolEsperado = Usuario.ROL_TRABAJADOR,
+    authViewModel = authViewModel,
+    onLoginExitoso = onLoginExitoso,
+    onRegistrarse = onRegistrarse,
+    onOlvideContrasena = onOlvideContrasena
+)
 
-/** Inicio de sesión de cliente: mismo diseño, subtítulo "CLIENTE". */
 @Composable
 fun InicioClienteScreen(
-    onConectar: () -> Unit = {},
+    authViewModel: AuthViewModel = viewModel(),
+    onLoginExitoso: (Usuario) -> Unit = {},
     onRegistrarse: () -> Unit = {},
     onOlvideContrasena: () -> Unit = {}
-) = InicioSesionScreen("CLIENTE", onConectar, onRegistrarse, onOlvideContrasena)
+) = InicioSesionScreen(
+    subtitulo = "CLIENTE",
+    rolEsperado = Usuario.ROL_CLIENTE,
+    authViewModel = authViewModel,
+    onLoginExitoso = onLoginExitoso,
+    onRegistrarse = onRegistrarse,
+    onOlvideContrasena = onOlvideContrasena
+)
 
 @Preview(showSystemUi = true)
 @Composable

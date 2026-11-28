@@ -16,12 +16,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,10 +42,13 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.datos.AuthViewModel
 import com.example.marlonbros.ui.componentes.BotonDegradado
 import com.example.marlonbros.ui.componentes.CampoNeon
 import com.example.marlonbros.ui.componentes.ColoresCampo
@@ -59,20 +65,23 @@ import com.example.marlonbros.ui.theme.MarlonBrosTheme
 import com.example.marlonbros.ui.theme.TextoBotonOscuro
 import com.example.marlonbros.ui.theme.TextoClaro
 
-/**
- * Registro de cliente (solo diseño, sin validación ni backend).
- * [onCrearCuenta] e [onIniciarSesion] los decide la navegación.
- */
 @Composable
 fun RegistroClienteScreen(
-    onCrearCuenta: () -> Unit = {},
+    authViewModel: AuthViewModel = viewModel(),
+    onRegistroExitoso: () -> Unit = {},
     onIniciarSesion: () -> Unit = {}
 ) {
+    val estado by authViewModel.estado.collectAsState()
+
     var nombre by rememberSaveable { mutableStateOf("") }
     var correo by rememberSaveable { mutableStateOf("") }
     var contrasena by rememberSaveable { mutableStateOf("") }
     var confirmar by rememberSaveable { mutableStateOf("") }
     var mostrarContrasena by rememberSaveable { mutableStateOf(false) }
+
+    DisposableEffect(Unit) {
+        onDispose { authViewModel.limpiarMensajes() }
+    }
 
     FondoCuadricula {
         Column(
@@ -91,7 +100,6 @@ fun RegistroClienteScreen(
                     .fillMaxWidth()
                     .clip(formaTarjeta)
                     .background(FondoTarjeta)
-                    // Resplandor violeta en la parte baja de la tarjeta, como en la referencia.
                     .background(
                         Brush.verticalGradient(
                             0.6f to Color.Transparent,
@@ -116,7 +124,10 @@ fun RegistroClienteScreen(
                 CampoNeon(
                     etiqueta = "NOMBRE COMPLETO",
                     valor = nombre,
-                    onValorChange = { nombre = it },
+                    onValorChange = {
+                        nombre = it
+                        if (estado.error != null) authViewModel.limpiarMensajes()
+                    },
                     marcador = "Ingresa tu nombre",
                     icono = IconosMarlon.Persona,
                     colores = ColoresCampo.Claro,
@@ -129,7 +140,10 @@ fun RegistroClienteScreen(
                 CampoNeon(
                     etiqueta = "CORREO ELECTRÓNICO",
                     valor = correo,
-                    onValorChange = { correo = it },
+                    onValorChange = {
+                        correo = it
+                        if (estado.error != null) authViewModel.limpiarMensajes()
+                    },
                     marcador = "ejemplo@correo.com",
                     icono = IconosMarlon.Correo,
                     colores = ColoresCampo.Claro,
@@ -142,7 +156,10 @@ fun RegistroClienteScreen(
                 CampoNeon(
                     etiqueta = "CONTRASEÑA",
                     valor = contrasena,
-                    onValorChange = { contrasena = it },
+                    onValorChange = {
+                        contrasena = it
+                        if (estado.error != null) authViewModel.limpiarMensajes()
+                    },
                     marcador = "••••••••",
                     icono = IconosMarlon.Candado,
                     colores = ColoresCampo.Claro,
@@ -170,7 +187,10 @@ fun RegistroClienteScreen(
                 CampoNeon(
                     etiqueta = "CONFIRMAR CONTRASEÑA",
                     valor = confirmar,
-                    onValorChange = { confirmar = it },
+                    onValorChange = {
+                        confirmar = it
+                        if (estado.error != null) authViewModel.limpiarMensajes()
+                    },
                     marcador = "••••••••",
                     icono = IconosMarlon.CandadoReloj,
                     colores = ColoresCampo.Claro,
@@ -180,16 +200,48 @@ fun RegistroClienteScreen(
                     ),
                     visualTransformation = PasswordVisualTransformation()
                 )
-                Spacer(Modifier.height(32.dp))
-                BotonDegradado(
-                    texto = "CREAR CUENTA",
-                    onClick = onCrearCuenta,
-                    colorTexto = TextoBotonOscuro,
-                    pesoTexto = FontWeight.Medium,
-                    espaciadoLetras = 2.sp
-                )
+
+                estado.error?.let { mensajeError ->
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = mensajeError,
+                        color = Color(0xFFFF5252),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                Spacer(Modifier.height(28.dp))
+
+                if (estado.cargando) {
+                    CircularProgressIndicator(
+                        color = Cian,
+                        modifier = Modifier.size(40.dp)
+                    )
+                } else {
+                    BotonDegradado(
+                        texto = "CREAR CUENTA",
+                        onClick = {
+                            authViewModel.registrarCliente(
+                                nombre = nombre,
+                                correo = correo,
+                                contrasena = contrasena,
+                                confirmarContrasena = confirmar,
+                                onExito = onRegistroExitoso
+                            )
+                        },
+                        colorTexto = TextoBotonOscuro,
+                        pesoTexto = FontWeight.Medium,
+                        espaciadoLetras = 2.sp
+                    )
+                }
+
                 Spacer(Modifier.height(20.dp))
-                TextButton(onClick = onIniciarSesion) {
+                TextButton(
+                    onClick = onIniciarSesion,
+                    enabled = !estado.cargando
+                ) {
                     Text(
                         text = buildAnnotatedString {
                             append("¿Ya tienes una cuenta? ")

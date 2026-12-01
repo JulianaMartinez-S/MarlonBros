@@ -36,7 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.marlonbros.datos.Juego
+import com.example.marlonbros.datos.Producto
 import com.example.marlonbros.ui.iconos.IconosMarlon
 import com.example.marlonbros.ui.theme.BordeTarjeta
 import com.example.marlonbros.ui.theme.Cian
@@ -232,8 +232,8 @@ private val PaletasPortada = listOf(
  * servida desde Cloudinary cuando exista el backend.
  */
 @Composable
-fun PortadaJuego(juego: Juego, modifier: Modifier = Modifier) {
-    val (inicio, fin) = PaletasPortada[juego.id % PaletasPortada.size]
+fun PortadaJuego(juego: Producto, modifier: Modifier = Modifier) {
+    val (inicio, fin) = PaletasPortada[Math.floorMod(juego.id.hashCode(), PaletasPortada.size)]
     Box(
         modifier = modifier.background(Brush.linearGradient(listOf(inicio, fin))),
         contentAlignment = Alignment.Center

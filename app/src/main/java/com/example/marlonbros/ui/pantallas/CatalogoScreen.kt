@@ -47,8 +47,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.marlonbros.datos.DatosDemo
-import com.example.marlonbros.datos.Juego
+import com.example.marlonbros.datos.Producto
 import com.example.marlonbros.datos.comoPesos
 import com.example.marlonbros.ui.componentes.BotonCompacto
 import com.example.marlonbros.ui.componentes.BotonContorno
@@ -68,22 +67,27 @@ import com.example.marlonbros.ui.theme.TextoSecundario
 private val OpcionesOrden = listOf("Relevancia", "Precio: menor a mayor", "Precio: mayor a menor")
 
 /**
- * Catálogo del cliente (mockup "Catálogo"): destacado, promociones, filtros por categoría,
- * orden y cuadrícula de juegos. Filtros y orden funcionan sobre datos de ejemplo.
+ * Catálogo del cliente: destacado, promociones, filtros por categoría, orden y cuadrícula.
+ * Los [productos] vienen de Firestore (colección "productos") a través de TiendaViewModel.
  */
 @Composable
 fun CatalogoContenido(
     ampliado: Boolean,
+    productos: List<Producto>,
+    cargando: Boolean,
+    error: String?,
     categoria: String,
     onCategoria: (String) -> Unit,
     orden: Int,
     onOrden: (Int) -> Unit,
     visibles: Int,
     onCargarMas: () -> Unit,
-    onAgregar: (Juego) -> Unit
+    onAgregar: (Producto) -> Unit,
+    onSembrarDemo: () -> Unit
 ) {
-    val filtrados = remember(categoria, orden) {
-        val porCategoria = DatosDemo.juegos.filter { categoria == "Todos" || it.categoria == categoria }
+    val categorias = remember(productos) { listOf("Todos") + productos.map { it.categoria }.distinct().sorted() }
+    val filtrados = remember(productos, categoria, orden) {
+        val porCategoria = productos.filter { categoria == "Todos" || it.categoria == categoria }
         when (orden) {
             1 -> porCategoria.sortedBy { it.precio }
             2 -> porCategoria.sortedByDescending { it.precio }
@@ -91,6 +95,7 @@ fun CatalogoContenido(
         }
     }
     val mostrados = filtrados.take(visibles)
+    val destacado = productos.firstOrNull { it.etiqueta == "NUEVO" } ?: productos.firstOrNull()
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 156.dp),
@@ -99,18 +104,43 @@ fun CatalogoContenido(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Destacados(
-                ampliado = ampliado,
-                onReservar = { onAgregar(DatosDemo.juegos.first()) },
-                onCategoria = onCategoria
-            )
+        if (cargando) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Mensaje("Cargando catálogo…")
+            }
         }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Filtros(categoria, onCategoria, orden, onOrden)
+        if (error != null) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Mensaje(error, RojoAlerta)
+            }
         }
-        items(mostrados, key = { it.id }) { juego ->
-            TarjetaJuego(juego, onAgregar)
+        if (!cargando && error == null && productos.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Mensaje("Aún no hay productos en el catálogo.")
+                    BotonCompacto("CARGAR PRODUCTOS DE EJEMPLO", onSembrarDemo)
+                }
+            }
+        }
+        if (destacado != null) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Destacados(
+                    ampliado = ampliado,
+                    destacado = destacado,
+                    onReservar = { onAgregar(destacado) },
+                    onCategoria = onCategoria
+                )
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Filtros(categorias, categoria, onCategoria, orden, onOrden)
+            }
+        }
+        items(mostrados, key = { it.id }) { producto ->
+            TarjetaJuego(producto, onAgregar)
         }
         if (mostrados.size < filtrados.size) {
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -122,16 +152,31 @@ fun CatalogoContenido(
     }
 }
 
+@Composable
+private fun Mensaje(texto: String, color: Color = TextoSecundario) {
+    Text(
+        text = texto,
+        color = color,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.fillMaxWidth().padding(8.dp)
+    )
+}
+
 // --- Destacado + promociones ----------------------------------------------------------------
 
 @Composable
-private fun Destacados(ampliado: Boolean, onReservar: () -> Unit, onCategoria: (String) -> Unit) {
+private fun Destacados(
+    ampliado: Boolean,
+    destacado: Producto,
+    onReservar: () -> Unit,
+    onCategoria: (String) -> Unit
+) {
     if (ampliado) {
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Lanzamiento(Modifier.weight(2f).fillMaxHeight(), onReservar)
+            Lanzamiento(Modifier.weight(2f).fillMaxHeight(), destacado, onReservar)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PromoRpg(Modifier.weight(1f).fillMaxWidth()) { onCategoria("RPG") }
                 PromoIndies(Modifier.weight(1f).fillMaxWidth()) { onCategoria("Aventura") }
@@ -139,7 +184,7 @@ private fun Destacados(ampliado: Boolean, onReservar: () -> Unit, onCategoria: (
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Lanzamiento(Modifier.fillMaxWidth(), onReservar)
+            Lanzamiento(Modifier.fillMaxWidth(), destacado, onReservar)
             PromoRpg(Modifier.fillMaxWidth()) { onCategoria("RPG") }
             PromoIndies(Modifier.fillMaxWidth()) { onCategoria("Aventura") }
         }
@@ -147,7 +192,7 @@ private fun Destacados(ampliado: Boolean, onReservar: () -> Unit, onCategoria: (
 }
 
 @Composable
-private fun Lanzamiento(modifier: Modifier, onReservar: () -> Unit) {
+private fun Lanzamiento(modifier: Modifier, producto: Producto, onReservar: () -> Unit) {
     val forma = RoundedCornerShape(16.dp)
     Column(
         modifier = modifier
@@ -162,13 +207,13 @@ private fun Lanzamiento(modifier: Modifier, onReservar: () -> Unit) {
         EtiquetaNeon("GRAN LANZAMIENTO", Cian, Cian.copy(alpha = 0.15f))
         Spacer(Modifier.height(12.dp))
         Text(
-            text = "Cyber Drift 2077",
+            text = producto.nombre,
             color = TextoClaro,
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "Experimenta el futuro de las carreras callejeras. Gráficos next-gen y velocidad sin límites.",
+            text = "Disponible en ${producto.plataforma} por ${producto.precio.comoPesos()}. Resérvalo ahora en Marlon Bros.",
             color = TextoClaro.copy(alpha = 0.75f),
             style = MaterialTheme.typography.bodyMedium
         )
@@ -243,6 +288,7 @@ private fun PromoIndies(modifier: Modifier, onClick: () -> Unit) {
 
 @Composable
 private fun Filtros(
+    categorias: List<String>,
     categoria: String,
     onCategoria: (String) -> Unit,
     orden: Int,
@@ -253,7 +299,7 @@ private fun Filtros(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            DatosDemo.categorias.forEach { nombre ->
+            categorias.forEach { nombre ->
                 ChipCategoria(nombre, nombre == categoria) { onCategoria(nombre) }
             }
         }
@@ -321,8 +367,9 @@ private fun SelectorOrden(orden: Int, onOrden: (Int) -> Unit) {
 // --- Tarjeta de juego -----------------------------------------------------------------------
 
 @Composable
-private fun TarjetaJuego(juego: Juego, onAgregar: (Juego) -> Unit) {
+private fun TarjetaJuego(juego: Producto, onAgregar: (Producto) -> Unit) {
     val forma = RoundedCornerShape(14.dp)
+    val agotado = juego.stock <= 0
     Column(
         Modifier
             .clip(forma)
@@ -334,7 +381,14 @@ private fun TarjetaJuego(juego: Juego, onAgregar: (Juego) -> Unit) {
                 juego = juego,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1.1f)
             )
-            if (juego.etiqueta != null) {
+            if (agotado) {
+                EtiquetaNeon(
+                    texto = "AGOTADO",
+                    colorTexto = RojoAlerta,
+                    colorFondo = RojoAlertaFondo,
+                    modifier = Modifier.padding(8.dp)
+                )
+            } else if (juego.etiqueta != null) {
                 val esDescuento = juego.etiqueta.startsWith("-")
                 EtiquetaNeon(
                     texto = juego.etiqueta,
@@ -389,13 +443,13 @@ private fun TarjetaJuego(juego: Juego, onAgregar: (Juego) -> Unit) {
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(FondoCampo)
-                        .clickable(role = Role.Button) { onAgregar(juego) },
+                        .clickable(enabled = agotado.not(), role = Role.Button) { onAgregar(juego) },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         IconosMarlon.Carrito,
                         contentDescription = "Añadir ${juego.nombre} al carrito",
-                        tint = Cian,
+                        tint = if (agotado) TextoSecundario else Cian,
                         modifier = Modifier.size(20.dp)
                     )
                 }

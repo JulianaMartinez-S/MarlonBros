@@ -16,18 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,8 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.marlonbros.datos.CarritoEstado
-import com.example.marlonbros.datos.LineaCarrito
+import com.example.marlonbros.datos.EstadoTienda
+import com.example.marlonbros.datos.LineaPedido
 import com.example.marlonbros.datos.comoPesos
 import com.example.marlonbros.ui.componentes.BotonCompacto
 import com.example.marlonbros.ui.componentes.BotonDegradado
@@ -46,72 +40,50 @@ import com.example.marlonbros.ui.componentes.TarjetaPanel
 import com.example.marlonbros.ui.iconos.IconosMarlon
 import com.example.marlonbros.ui.theme.BordeTarjeta
 import com.example.marlonbros.ui.theme.Cian
-import com.example.marlonbros.ui.theme.FondoCampo
-import com.example.marlonbros.ui.theme.FondoTarjeta
 import com.example.marlonbros.ui.theme.TextoClaro
 import com.example.marlonbros.ui.theme.TextoSecundario
 import com.example.marlonbros.ui.theme.VerdeExito
 
 /**
- * Carrito del cliente (mockup "Your Cart" / "Order Summary"), en español.
- * [onIrCatalogo] se usa desde el estado vacío y tras confirmar el pedido simulado.
+ * Carrito del cliente. Lee las líneas desde [estado] (TiendaViewModel) y avisa los cambios
+ * con callbacks. [onPagar] lo decide quien arma la navegación (pasarela de pago).
  */
 @Composable
 fun CarritoScreen(
-    carrito: CarritoEstado,
+    estado: EstadoTienda,
     ampliado: Boolean,
+    onCambiarCantidad: (idProducto: String, delta: Int) -> Unit,
+    onQuitar: (idProducto: String) -> Unit,
+    onPagar: () -> Unit,
     onIrCatalogo: () -> Unit
 ) {
-    var dialogoPago by rememberSaveable { mutableStateOf(false) }
-    val lineas = carrito.lineas
+    val lineas = estado.lineas
 
     if (lineas.isEmpty()) {
         CarritoVacio(onIrCatalogo)
-    } else {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = "Tu Carrito",
-                color = Cian,
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
-            )
-            if (ampliado) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    ListaLineas(Modifier.weight(2f), lineas, carrito)
-                    ResumenPedido(Modifier.weight(1f), carrito) { dialogoPago = true }
-                }
-            } else {
-                ListaLineas(Modifier.fillMaxWidth(), lineas, carrito)
-                ResumenPedido(Modifier.fillMaxWidth(), carrito) { dialogoPago = true }
-            }
-        }
+        return
     }
-
-    if (dialogoPago) {
-        AlertDialog(
-            onDismissRequest = { dialogoPago = false },
-            containerColor = FondoTarjeta,
-            title = { Text("Pedido registrado (simulado)", color = TextoClaro) },
-            text = {
-                Text(
-                    "El pago por PSE y el registro de la venta se conectarán con el backend " +
-                            "en el siguiente avance.",
-                    color = TextoSecundario
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    dialogoPago = false
-                    carrito.vaciar()
-                    onIrCatalogo()
-                }) { Text("Entendido", color = Cian) }
-            }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "Tu Carrito",
+            color = Cian,
+            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
         )
+        if (ampliado) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                ListaLineas(Modifier.weight(2f), lineas, onCambiarCantidad, onQuitar)
+                ResumenPedido(Modifier.weight(1f), estado, onPagar)
+            }
+        } else {
+            ListaLineas(Modifier.fillMaxWidth(), lineas, onCambiarCantidad, onQuitar)
+            ResumenPedido(Modifier.fillMaxWidth(), estado, onPagar)
+        }
     }
 }
 
@@ -136,15 +108,24 @@ private fun CarritoVacio(onIrCatalogo: () -> Unit) {
 }
 
 @Composable
-private fun ListaLineas(modifier: Modifier, lineas: List<LineaCarrito>, carrito: CarritoEstado) {
+private fun ListaLineas(
+    modifier: Modifier,
+    lineas: List<LineaPedido>,
+    onCambiarCantidad: (String, Int) -> Unit,
+    onQuitar: (String) -> Unit
+) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        lineas.forEach { LineaItem(it, carrito) }
+        lineas.forEach { LineaItem(it, onCambiarCantidad, onQuitar) }
     }
 }
 
 @Composable
-private fun LineaItem(linea: LineaCarrito, carrito: CarritoEstado) {
-    val juego = linea.juego
+private fun LineaItem(
+    linea: LineaPedido,
+    onCambiarCantidad: (String, Int) -> Unit,
+    onQuitar: (String) -> Unit
+) {
+    val juego = linea.producto
     TarjetaPanel {
         Row {
             PortadaJuego(
@@ -172,7 +153,7 @@ private fun LineaItem(linea: LineaCarrito, carrito: CarritoEstado) {
                             )
                         )
                     }
-                    IconButton(onClick = { carrito.quitar(juego.id) }, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = { onQuitar(juego.id) }, modifier = Modifier.size(32.dp)) {
                         Icon(
                             IconosMarlon.Basura,
                             contentDescription = "Quitar ${juego.nombre}",
@@ -183,7 +164,7 @@ private fun LineaItem(linea: LineaCarrito, carrito: CarritoEstado) {
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SelectorCantidad(linea.cantidad, juego.nombre) { delta ->
-                        carrito.cambiarCantidad(juego.id, delta)
+                        onCambiarCantidad(juego.id, delta)
                     }
                     Spacer(Modifier.weight(1f))
                     Text(
@@ -236,8 +217,8 @@ private fun BotonCantidad(
 }
 
 @Composable
-private fun ResumenPedido(modifier: Modifier, carrito: CarritoEstado, onPagar: () -> Unit) {
-    val unidades = carrito.unidades
+private fun ResumenPedido(modifier: Modifier, estado: EstadoTienda, onPagar: () -> Unit) {
+    val unidades = estado.unidades
     TarjetaPanel(modifier, relleno = 20.dp) {
         Text(
             text = "Resumen del Pedido",
@@ -249,7 +230,7 @@ private fun ResumenPedido(modifier: Modifier, carrito: CarritoEstado, onPagar: (
         Spacer(Modifier.height(12.dp))
         FilaResumen(
             "Subtotal ($unidades ${if (unidades == 1) "artículo" else "artículos"})",
-            carrito.subtotal.comoPesos(),
+            estado.subtotal.comoPesos(),
             TextoClaro
         )
         Spacer(Modifier.height(10.dp))
@@ -267,7 +248,7 @@ private fun ResumenPedido(modifier: Modifier, carrito: CarritoEstado, onPagar: (
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = carrito.subtotal.comoPesos(),
+                text = estado.subtotal.comoPesos(),
                 color = Cian,
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)
             )

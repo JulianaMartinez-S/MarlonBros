@@ -7,6 +7,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
+/** Lo que la tienda necesita del inventario. Permite probar TiendaViewModel con una fuente falsa. */
+interface FuenteProductos {
+    fun observarProductos(): Flow<Result<List<Producto>>>
+    suspend fun sembrarProductosDemo(): Result<Int>
+}
 /**
  * Acceso a la colección "productos" (catálogo + inventario).
  *
@@ -17,11 +22,11 @@ import kotlinx.coroutines.tasks.await
  */
 class InventarioRepository(
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
-) {
+) : FuenteProductos {
     private val productos = db.collection(Producto.COLECCION)
 
     /** Emite la lista de productos cada vez que cambia en Firestore. */
-    fun observarProductos(): Flow<Result<List<Producto>>> = callbackFlow {
+    override fun observarProductos(): Flow<Result<List<Producto>>> = callbackFlow {
         val registro: ListenerRegistration = productos.addSnapshotListener { snapshot, error ->
             if (error != null) {
                 trySend(Result.failure(Exception(error.localizedMessage ?: "No se pudo leer el catálogo.")))
@@ -107,7 +112,7 @@ class InventarioRepository(
      * Solo para pruebas: sube los juegos de [DatosDemo] a Firestore si la colección está vacía.
      * Devuelve cuántos productos creó.
      */
-    suspend fun sembrarProductosDemo(): Result<Int> = try {
+    override suspend fun sembrarProductosDemo(): Result<Int> = try {
         if (!productos.limit(1).get().await().isEmpty) {
             Result.success(0)
         } else {

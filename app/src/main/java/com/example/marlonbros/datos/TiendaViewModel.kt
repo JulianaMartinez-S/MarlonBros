@@ -31,7 +31,7 @@ data class EstadoTienda(
  * Al terminar la compra, quien paga debe llamar [vaciar].
  */
 class TiendaViewModel(
-    private val repositorio: InventarioRepository = InventarioRepository()
+    private val repositorio: FuenteProductos = InventarioRepository()
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(EstadoTienda())

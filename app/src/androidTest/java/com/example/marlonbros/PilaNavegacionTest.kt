@@ -1,5 +1,7 @@
-package com.example.marlonbros.navegacion
+package com.example.marlonbros
 
+import com.example.marlonbros.navegacion.Pantalla
+import com.example.marlonbros.navegacion.PilaNavegacion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

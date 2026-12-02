@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +44,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.marlonbros.datos.DatosDemo
+import com.example.marlonbros.datos.InventarioViewModel
 import com.example.marlonbros.datos.Tarea
 import com.example.marlonbros.ui.componentes.CampoBusqueda
 import com.example.marlonbros.ui.componentes.DestinoNav
@@ -64,6 +67,7 @@ import com.example.marlonbros.ui.theme.TextoSecundario
 import com.example.marlonbros.ui.theme.VioletaIntenso
 
 private const val TAB_TAREAS = 0
+private const val TAB_INVENTARIO = 1
 private const val TAB_ESCANER = 2
 
 /**
@@ -74,12 +78,15 @@ private const val TAB_ESCANER = 2
 @Composable
 fun PanelEmpleadoScreen(
     onIrDashboard: () -> Unit = {},
-    onCerrarSesion: () -> Unit = {}
+    onCerrarSesion: () -> Unit = {},
+    inventarioVM: InventarioViewModel = viewModel()
 ) {
     // El estado vive aquí para no perderse al cambiar de pestaña.
     var tab by rememberSaveable { mutableIntStateOf(TAB_TAREAS) }
     var busqueda by rememberSaveable { mutableStateOf("") }
     var completadas by rememberSaveable { mutableStateOf(listOf<Int>()) }
+
+    val estadoInventario by inventarioVM.estado.collectAsState()
 
     val destinos = remember {
         listOf(
@@ -104,8 +111,8 @@ fun PanelEmpleadoScreen(
             IconoConInsignia(IconosMarlon.Campana, "Notificaciones", pendientes.size) {}
         }
     ) { ampliado ->
-        if (tab == TAB_TAREAS) {
-            TareasContenido(
+        when (tab) {
+            TAB_TAREAS -> TareasContenido(
                 ampliado = ampliado,
                 busqueda = busqueda,
                 onBusqueda = { busqueda = it },
@@ -113,8 +120,13 @@ fun PanelEmpleadoScreen(
                 onCompletar = { completadas = completadas + it },
                 onEscanear = { tab = TAB_ESCANER }
             )
-        } else {
-            SeccionPendiente(destinos[tab].etiqueta, destinos[tab].icono)
+            TAB_INVENTARIO -> InventarioContenido(
+                estado = estadoInventario,
+                onGuardar = { inventarioVM.guardarProducto(it) },
+                onEliminar = { inventarioVM.eliminarProducto(it) },
+                onLimpiarMensajes = { inventarioVM.limpiarMensajes() }
+            )
+            else -> SeccionPendiente(destinos[tab].etiqueta, destinos[tab].icono)
         }
     }
 }

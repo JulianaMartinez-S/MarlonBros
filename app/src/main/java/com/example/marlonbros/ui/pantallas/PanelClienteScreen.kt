@@ -12,8 +12,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.marlonbros.datos.LineaPedido
 import com.example.marlonbros.datos.TiendaViewModel
+import com.example.marlonbros.datos.Usuario
 import com.example.marlonbros.ui.componentes.DestinoNav
 import com.example.marlonbros.ui.componentes.IconoConInsignia
 import com.example.marlonbros.ui.componentes.ItemMenu
@@ -24,6 +24,7 @@ import com.example.marlonbros.ui.theme.Cian
 import com.example.marlonbros.ui.theme.FondoTarjeta
 import com.example.marlonbros.ui.theme.TextoClaro
 import com.example.marlonbros.ui.theme.TextoSecundario
+import com.example.marlonbros.ui.theme.VerdeExito
 
 private const val TAB_CATALOGO = 0
 private const val TAB_CARRITO = 2
@@ -32,13 +33,13 @@ private const val JUEGOS_POR_PAGINA = 4
 /**
  * Panel del cliente. Pestañas: Catálogo, Ofertas, Carrito, Cuenta.
  *
- * [onPagar]: lo llama "Proceder al pago" con las líneas del pedido. Lo conecta la Persona 3
- * (Pasarela de pago) desde AppNavegacion. Si es null se muestra un aviso simulado.
+ * Al "Proceder al pago" se registra una reserva en Firestore (asociada a [usuario]) y se
+ * avisa al cliente que puede pasar a pagar en el establecimiento. No se cobra en la app.
  */
 @Composable
 fun PanelClienteScreen(
+    usuario: Usuario? = null,
     onCerrarSesion: () -> Unit = {},
-    onPagar: ((List<LineaPedido>) -> Unit)? = null,
     tienda: TiendaViewModel = viewModel()
 ) {
     val estado by tienda.estado.collectAsState()
@@ -47,7 +48,6 @@ fun PanelClienteScreen(
     var categoria by rememberSaveable { mutableStateOf("Todos") }
     var orden by rememberSaveable { mutableIntStateOf(0) }
     var visibles by rememberSaveable { mutableIntStateOf(JUEGOS_POR_PAGINA) }
-    var dialogoPago by rememberSaveable { mutableStateOf(false) }
 
     val destinos = remember {
         listOf(
@@ -96,32 +96,45 @@ fun PanelClienteScreen(
                 ampliado = ampliado,
                 onCambiarCantidad = { id, delta -> tienda.cambiarCantidad(id, delta) },
                 onQuitar = { tienda.quitar(it) },
-                onPagar = {
-                    if (onPagar != null) onPagar(estado.lineas) else dialogoPago = true
-                },
+                onPagar = { tienda.crearReserva(usuario) },
                 onIrCatalogo = { tab = TAB_CATALOGO }
             )
             else -> SeccionPendiente(destinos[tab].etiqueta, destinos[tab].icono)
         }
     }
 
-    if (dialogoPago) {
+    val reserva = estado.reserva
+    if (reserva.exito) {
         AlertDialog(
-            onDismissRequest = { dialogoPago = false },
+            onDismissRequest = {
+                tienda.limpiarReserva()
+                tab = TAB_CATALOGO
+            },
             containerColor = FondoTarjeta,
-            title = { Text("Pedido registrado (simulado)", color = TextoClaro) },
+            title = { Text("Reserva exitosa", color = VerdeExito) },
             text = {
                 Text(
-                    "El pago y la factura se conectan en la siguiente etapa (Persona 3).",
+                    "Reserva exitosa, puede pasar a pagar al establecimiento.",
                     color = TextoSecundario
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    dialogoPago = false
-                    tienda.vaciar()
+                    tienda.limpiarReserva()
                     tab = TAB_CATALOGO
                 }) { Text("Entendido", color = Cian) }
+            }
+        )
+    } else if (reserva.error != null) {
+        AlertDialog(
+            onDismissRequest = { tienda.limpiarReserva() },
+            containerColor = FondoTarjeta,
+            title = { Text("No se pudo reservar", color = TextoClaro) },
+            text = { Text(reserva.error, color = TextoSecundario) },
+            confirmButton = {
+                TextButton(onClick = { tienda.limpiarReserva() }) {
+                    Text("Entendido", color = Cian)
+                }
             }
         )
     }

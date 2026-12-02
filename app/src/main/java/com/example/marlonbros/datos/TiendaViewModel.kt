@@ -13,7 +13,8 @@ data class EstadoTienda(
     val cargando: Boolean = true,
     val productos: List<Producto> = emptyList(),
     val error: String? = null,
-    val cantidades: Map<String, Int> = emptyMap()
+    val cantidades: Map<String, Int> = emptyMap(),
+    val reserva: EstadoReserva = EstadoReserva()
 ) {
     val lineas: List<LineaPedido>
         get() = cantidades.mapNotNull { (id, cantidad) ->
@@ -25,13 +26,21 @@ data class EstadoTienda(
     val subtotal: Int get() = lineas.sumOf { it.subtotal }
 }
 
+/** Estado del registro de una reserva (al pulsar "Proceder al pago"). */
+data class EstadoReserva(
+    val enviando: Boolean = false,
+    val exito: Boolean = false,
+    val error: String? = null
+)
+
 /**
  * ViewModel compartido de la tienda. Cualquier pantalla (Pago, Factura) puede obtener
  * la MISMA instancia con `viewModel<TiendaViewModel>()` y leer `estado.lineas` / `estado.subtotal`.
  * Al terminar la compra, quien paga debe llamar [vaciar].
  */
 class TiendaViewModel(
-    private val repositorio: FuenteProductos = InventarioRepository()
+    private val repositorio: FuenteProductos = InventarioRepository(),
+    private val reservas: FuenteReservas = ReservaRepository()
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(EstadoTienda())
@@ -92,6 +101,67 @@ class TiendaViewModel(
 
     fun vaciar() {
         _estado.update { it.copy(cantidades = emptyMap()) }
+    }
+
+    /**
+     * Registra la reserva del carrito actual en Firestore. No cobra: deja el pedido
+     * reservado para pagar en el establecimiento. Al terminar con éxito vacía el carrito.
+     * Los datos del cliente ([usuario]) se asocian a la reserva.
+     */
+    fun crearReserva(usuario: Usuario?) {
+        val estadoActual = _estado.value
+        if (estadoActual.lineas.isEmpty()) {
+            _estado.update { it.copy(reserva = EstadoReserva(error = "Tu carrito está vacío.")) }
+            return
+        }
+
+        val items = estadoActual.lineas.map { linea ->
+            ReservaItem(
+                idProducto = linea.producto.id,
+                codigo = linea.producto.codigo,
+                nombre = linea.producto.nombre,
+                plataforma = linea.producto.plataforma,
+                precio = linea.producto.precio,
+                cantidad = linea.cantidad,
+                subtotal = linea.subtotal
+            )
+        }
+        val reserva = Reserva(
+            uidCliente = usuario?.uid.orEmpty(),
+            nombreCliente = usuario?.nombre.orEmpty(),
+            correoCliente = usuario?.correo.orEmpty(),
+            items = items,
+            total = estadoActual.subtotal,
+            unidades = estadoActual.unidades
+        )
+
+        viewModelScope.launch {
+            _estado.update { it.copy(reserva = EstadoReserva(enviando = true)) }
+
+            // Primero descuenta el stock (transacción atómica). Si falla, no se crea la reserva.
+            val descuento = repositorio.descontarStock(items.map { it.idProducto to it.cantidad })
+            if (descuento.isFailure) {
+                _estado.update {
+                    it.copy(reserva = EstadoReserva(error = descuento.exceptionOrNull()?.message))
+                }
+                return@launch
+            }
+
+            reservas.crearReserva(reserva)
+                .onSuccess {
+                    _estado.update {
+                        it.copy(cantidades = emptyMap(), reserva = EstadoReserva(exito = true))
+                    }
+                }
+                .onFailure { ex ->
+                    _estado.update { it.copy(reserva = EstadoReserva(error = ex.message)) }
+                }
+        }
+    }
+
+    /** Limpia el estado de la reserva (al cerrar el aviso de éxito o error). */
+    fun limpiarReserva() {
+        _estado.update { it.copy(reserva = EstadoReserva()) }
     }
 
     /** Solo pruebas: sube los juegos de ejemplo a Firestore si la colección está vacía. */

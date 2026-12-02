@@ -100,6 +100,7 @@ fun AppNavegacion(
             onIniciarSesion = { pila.volverA(Pantalla.INICIO_CLIENTE) }
         )
         Pantalla.PANEL_CLIENTE -> PanelClienteScreen(
+            usuario = estado.usuarioActual,
             onCerrarSesion = {
                 authViewModel.cerrarSesion { pila.volverA(Pantalla.INICIO) }
             }

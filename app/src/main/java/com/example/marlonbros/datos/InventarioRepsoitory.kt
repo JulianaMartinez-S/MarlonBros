@@ -11,6 +11,9 @@ import kotlinx.coroutines.tasks.await
 interface FuenteProductos {
     fun observarProductos(): Flow<Result<List<Producto>>>
     suspend fun sembrarProductosDemo(): Result<Int>
+
+    /** Descuenta el stock de las líneas (pares idProducto -> cantidad) en una transacción. */
+    suspend fun descontarStock(lineas: List<Pair<String, Int>>): Result<Unit>
 }
 /**
  * Acceso a la colección "productos" (catálogo + inventario).
@@ -68,6 +71,15 @@ class InventarioRepository(
         Result.failure(Exception(e.localizedMessage ?: "No se pudo actualizar el producto."))
     }
 
+    /** Borra un producto del catálogo (eliminación desde Inventario). */
+    suspend fun eliminarProducto(idProducto: String): Result<Unit> = try {
+        require(idProducto.isNotBlank()) { "El producto no tiene ID." }
+        productos.document(idProducto).delete().await()
+        Result.success(Unit)
+    } catch (e: Exception) {
+        Result.failure(Exception(e.localizedMessage ?: "No se pudo eliminar el producto."))
+    }
+
     /** Cambia solo el stock (ajuste manual desde Inventario). */
     suspend fun actualizarStock(idProducto: String, nuevoStock: Int): Result<Unit> = try {
         require(nuevoStock >= 0) { "El stock no puede ser negativo." }
@@ -82,7 +94,7 @@ class InventarioRepository(
      * Falla (sin tocar nada) si algún producto no tiene stock suficiente.
      * [lineas] = pares (idProducto, cantidad).
      */
-    suspend fun descontarStock(lineas: List<Pair<String, Int>>): Result<Unit> = try {
+    override suspend fun descontarStock(lineas: List<Pair<String, Int>>): Result<Unit> = try {
         require(lineas.isNotEmpty()) { "No hay productos para descontar." }
         db.runTransaction { transaccion ->
             val refs = lineas.map { productos.document(it.first) }

@@ -20,6 +20,8 @@ private class FuenteFalsa : FuenteProductos {
     private val flujo = MutableSharedFlow<Result<List<Producto>>>(replay = 1)
     var resultadoSembrar: Result<Int> = Result.success(0)
     var sembrados = 0
+    var resultadoDescontar: Result<Unit> = Result.success(Unit)
+    var lineasDescontadas: List<Pair<String, Int>>? = null
 
     fun emitir(productos: List<Producto>) {
         flujo.tryEmit(Result.success(productos))
@@ -34,6 +36,11 @@ private class FuenteFalsa : FuenteProductos {
     override suspend fun sembrarProductosDemo(): Result<Int> {
         sembrados++
         return resultadoSembrar
+    }
+
+    override suspend fun descontarStock(lineas: List<Pair<String, Int>>): Result<Unit> {
+        lineasDescontadas = lineas
+        return resultadoDescontar
     }
 }
 

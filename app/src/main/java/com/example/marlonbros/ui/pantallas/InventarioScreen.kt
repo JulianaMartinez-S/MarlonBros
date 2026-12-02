@@ -59,14 +59,9 @@ import com.example.marlonbros.ui.theme.TextoClaro
 import com.example.marlonbros.ui.theme.TextoSecundario
 import com.example.marlonbros.ui.theme.VerdeExito
 
-/** Plataformas y categorías ofrecidas en el formulario (categorías sin el "Todos" del filtro). */
 private val PLATAFORMAS = listOf("PS5", "Xbox Series X", "PC", "Nintendo Switch")
 private val CATEGORIAS = DatosDemo.categorias.filter { it != "Todos" }
 
-/**
- * Pestaña de Inventario del panel de empleado: CRUD de productos sobre Firestore.
- * Lista los productos en vivo y permite crear, editar y eliminar con el diseño neón del proyecto.
- */
 @Composable
 fun InventarioContenido(
     estado: EstadoInventario,
@@ -74,12 +69,9 @@ fun InventarioContenido(
     onEliminar: (String) -> Unit,
     onLimpiarMensajes: () -> Unit
 ) {
-    // Producto que se está editando/creando. null = formulario cerrado.
     var enEdicion by remember { mutableStateOf<Producto?>(null) }
-    // Producto pendiente de confirmar su eliminación.
     var porEliminar by remember { mutableStateOf<Producto?>(null) }
 
-    // Al guardar con éxito, cierra el formulario.
     LaunchedEffect(estado.mensajeExito) {
         if (estado.mensajeExito != null) {
             enEdicion = null
@@ -140,7 +132,6 @@ fun InventarioContenido(
         }
     }
 
-    // Mensaje de error del CRUD.
     if (estado.error != null) {
         AlertDialog(
             onDismissRequest = onLimpiarMensajes,
@@ -153,7 +144,6 @@ fun InventarioContenido(
         )
     }
 
-    // Formulario de creación / edición.
     enEdicion?.let { producto ->
         FormularioProducto(
             producto = producto,
@@ -163,7 +153,6 @@ fun InventarioContenido(
         )
     }
 
-    // Confirmación de borrado.
     porEliminar?.let { producto ->
         AlertDialog(
             onDismissRequest = { porEliminar = null },
@@ -187,7 +176,6 @@ fun InventarioContenido(
     }
 }
 
-/** Fila de un producto en la lista: portada, datos, stock y acciones (editar / eliminar). */
 @Composable
 private fun FilaInventario(
     producto: Producto,
@@ -243,7 +231,6 @@ private fun FilaInventario(
     }
 }
 
-/** Diálogo-formulario para crear o editar un producto. */
 @Composable
 private fun FormularioProducto(
     producto: Producto,
@@ -330,8 +317,6 @@ private fun FormularioProducto(
 
                 Spacer(Modifier.height(4.dp))
 
-                // Botones dentro del contenido: ocupan todo el ancho y tienen 44dp de alto,
-                // así el área táctil es grande (antes era solo el texto de un TextButton).
                 if (guardando) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = Cian, modifier = Modifier.size(28.dp))

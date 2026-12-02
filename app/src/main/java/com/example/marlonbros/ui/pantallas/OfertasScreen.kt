@@ -50,11 +50,6 @@ import com.example.marlonbros.ui.theme.RojoAlertaFondo
 import com.example.marlonbros.ui.theme.TextoClaro
 import com.example.marlonbros.ui.theme.TextoSecundario
 
-/**
- * Pestaña "Ofertas" del cliente: muestra los productos con descuento activo
- * (los que tienen precioAnterior, puesto por el empleado desde la pestaña Descuentos).
- * Los [productos] vienen de Firestore a través de TiendaViewModel.
- */
 @Composable
 fun OfertasContenido(
     productos: List<Producto>,

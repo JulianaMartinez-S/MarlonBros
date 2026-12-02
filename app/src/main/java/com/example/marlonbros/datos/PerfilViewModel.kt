@@ -9,25 +9,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Estado del perfil del cliente: sus reservas activas y su historial de pedidos. */
 data class EstadoPerfil(
     val cargando: Boolean = true,
     val reservas: List<Reserva> = emptyList(),
     val error: String? = null
 ) {
-    /** Reservas activas: hechas pero aún no entregadas (por preparar o preparadas). */
     val activas: List<Reserva>
         get() = reservas.filter { it.estado != Reserva.ESTADO_ENTREGADO }
 
-    /** Historial: pedidos ya entregados. */
     val historial: List<Reserva>
         get() = reservas.filter { it.estado == Reserva.ESTADO_ENTREGADO }
 }
 
-/**
- * ViewModel del perfil del cliente. Observa la colección "reservas" en vivo y se queda
- * solo con las del cliente [uidCliente]. Separa reservas activas e historial de pedidos.
- */
 class PerfilViewModel(
     private val uidCliente: String?,
     private val repositorio: ReservaRepository = ReservaRepository()
@@ -61,7 +54,6 @@ class PerfilViewModel(
     }
 
     companion object {
-        /** Crea el ViewModel atándolo al cliente [uid]. Úsalo con `viewModel(factory = ...)`. */
         fun factory(uid: String?): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =

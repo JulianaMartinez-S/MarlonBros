@@ -49,10 +49,6 @@ import java.util.Locale
 private val FORMATO_FECHA =
     SimpleDateFormat("dd/MM/yyyy · HH:mm", Locale.Builder().setLanguage("es").setRegion("CO").build())
 
-/**
- * Pestaña "Cuenta" del cliente. Muestra su nombre, sus reservas activas (pedidos aún
- * no entregados) y el historial de pedidos ya entregados. Los datos vienen de Firestore.
- */
 @Composable
 fun PerfilContenido(
     usuario: Usuario?,

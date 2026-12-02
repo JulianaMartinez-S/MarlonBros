@@ -51,14 +51,8 @@ import com.example.marlonbros.ui.theme.TextoClaro
 import com.example.marlonbros.ui.theme.TextoSecundario
 import com.example.marlonbros.ui.theme.VerdeExito
 
-/** Porcentajes de descuento que el empleado puede aplicar. */
 private val PORCENTAJES = listOf(5, 10, 15, 20, 25, 30, 40, 50)
 
-/**
- * Pestaña de Descuentos del panel de empleado. Por cada producto se elige un porcentaje
- * y se activa o desactiva el descuento. Al activarlo se rebaja el precio y se marca la
- * etiqueta "-X%"; al desactivarlo se restaura el precio original. Todo va a Firestore.
- */
 @Composable
 fun DescuentosContenido(
     estado: EstadoInventario,
@@ -66,7 +60,6 @@ fun DescuentosContenido(
     onDesactivar: (Producto) -> Unit,
     onLimpiarMensajes: () -> Unit
 ) {
-    // Porcentaje elegido por producto (solo para la UI, hasta que se activa).
     val seleccion = remember { mutableStateMapOf<String, Int>() }
 
     Column(
@@ -108,7 +101,6 @@ fun DescuentosContenido(
 
             else -> estado.productos.forEach { producto ->
                 val tieneDescuento = producto.precioAnterior != null
-                // Porcentaje por defecto: el activo, el elegido en la UI, o el primero de la lista.
                 val porcentajeActual = porcentajeDe(producto)
                 val porcentaje = seleccion[producto.id] ?: porcentajeActual ?: PORCENTAJES.first()
 
@@ -138,11 +130,9 @@ fun DescuentosContenido(
     }
 }
 
-/** Saca el porcentaje "-15%" de la etiqueta de un producto con descuento. */
 private fun porcentajeDe(producto: Producto): Int? {
     if (producto.precioAnterior == null) return null
     producto.etiqueta?.removePrefix("-")?.removeSuffix("%")?.toIntOrNull()?.let { return it }
-    // Si no hay etiqueta, se calcula a partir de los precios.
     val base = producto.precioAnterior
     if (base <= 0) return null
     return ((base - producto.precio) * 100 / base)
@@ -184,7 +174,6 @@ private fun FilaDescuento(
 
         Spacer(Modifier.height(10.dp))
 
-        // Precio actual (y el original tachado si hay descuento).
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = producto.precio.comoPesos(),

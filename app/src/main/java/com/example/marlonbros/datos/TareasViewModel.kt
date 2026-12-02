@@ -8,22 +8,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Estado de la pestaña Tareas: reservas de clientes que hay que preparar/entregar. */
 data class EstadoTareas(
     val cargando: Boolean = true,
     val reservas: List<Reserva> = emptyList(),
     val error: String? = null
 ) {
-    /** Reservas que siguen siendo tarea: por preparar o por entregar (no las ya entregadas). */
     val pendientes: List<Reserva>
         get() = reservas.filter { it.estado != Reserva.ESTADO_ENTREGADO }
 }
 
-/**
- * ViewModel de la pestaña Tareas del empleado. Observa las reservas de clientes en vivo
- * y permite avanzar su estado: PENDIENTE_PAGO -> PREPARADO -> ENTREGADO.
- * Cada reserva es una tarea: primero "preparar el pedido", luego "entregar el pedido".
- */
 class TareasViewModel(
     private val repositorio: ReservaRepository = ReservaRepository()
 ) : ViewModel() {
@@ -45,12 +38,10 @@ class TareasViewModel(
         }
     }
 
-    /** Marca el pedido como preparado (alistado por el empleado). */
     fun marcarPreparado(idReserva: String) {
         cambiarEstado(idReserva, Reserva.ESTADO_PREPARADO)
     }
 
-    /** Marca el pedido como entregado y pagado en el establecimiento (tarea terminada). */
     fun marcarEntregado(idReserva: String) {
         cambiarEstado(idReserva, Reserva.ESTADO_ENTREGADO)
     }

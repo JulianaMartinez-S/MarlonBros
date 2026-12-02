@@ -22,11 +22,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,16 +35,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.marlonbros.datos.DatosDemo
-import com.example.marlonbros.datos.EstadoPedido
-import com.example.marlonbros.datos.Pedido
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.datos.BarraDia
+import com.example.marlonbros.datos.DashboardViewModel
+import com.example.marlonbros.datos.EstadoDashboard
+import com.example.marlonbros.datos.PedidoResumen
+import com.example.marlonbros.datos.Reserva
+import com.example.marlonbros.datos.comoPesos
 import com.example.marlonbros.ui.componentes.BotonCompacto
 import com.example.marlonbros.ui.componentes.DestinoNav
 import com.example.marlonbros.ui.componentes.EtiquetaNeon
 import com.example.marlonbros.ui.componentes.IconoConInsignia
 import com.example.marlonbros.ui.componentes.ItemMenu
 import com.example.marlonbros.ui.componentes.MarcoPanel
-import com.example.marlonbros.ui.componentes.SeccionPendiente
 import com.example.marlonbros.ui.componentes.TarjetaPanel
 import com.example.marlonbros.ui.iconos.IconosMarlon
 import com.example.marlonbros.ui.theme.BordeTarjeta
@@ -62,50 +63,48 @@ import com.example.marlonbros.ui.theme.VerdeExito
 import com.example.marlonbros.ui.theme.VerdeExitoFondo
 import com.example.marlonbros.ui.theme.VioletaIntenso
 
-private const val TAB_DASHBOARD = 0
-private const val TAB_INVENTARIO = 1
+private const val TAB_DASHBOARD_NAV = 3
 
 /**
- * Dashboard general (mockup "Dashboard General").
- * Pestañas: Dashboard, Inventario, Reportes, Perfil. Solo Dashboard tiene diseño por ahora.
+ * Dashboard general. La barra inferior comparte las pestañas del panel del empleado
+ * (Tareas, Inventario, Descuentos, Dashboard); las que no son Dashboard vuelven al panel.
  */
 @Composable
 fun DashboardScreen(
     onIrTareas: () -> Unit = {},
-    onCerrarSesion: () -> Unit = {}
+    onCerrarSesion: () -> Unit = {},
+    dashboardVM: DashboardViewModel = viewModel()
 ) {
-    var tab by rememberSaveable { mutableIntStateOf(TAB_DASHBOARD) }
+    val estado by dashboardVM.estado.collectAsState()
     val destinos = remember {
         listOf(
-            DestinoNav("Dashboard", IconosMarlon.Tablero),
+            DestinoNav("Tareas", IconosMarlon.ListaAlt),
             DestinoNav("Inventario", IconosMarlon.Inventario),
-            DestinoNav("Reportes", IconosMarlon.Grafica),
-            DestinoNav("Perfil", IconosMarlon.Persona)
+            DestinoNav("Descuentos", IconosMarlon.Etiqueta),
+            DestinoNav("Dashboard", IconosMarlon.Tablero)
         )
     }
     MarcoPanel(
         destinos = destinos,
-        seleccionado = tab,
-        onSeleccionar = { tab = it },
+        seleccionado = TAB_DASHBOARD_NAV,
+        onSeleccionar = { seleccion ->
+            // Cualquier pestaña distinta a Dashboard vuelve al panel del empleado.
+            if (seleccion != TAB_DASHBOARD_NAV) onIrTareas()
+        },
         itemsMenu = listOf(
-            ItemMenu("Dashboard", IconosMarlon.Tablero) { tab = TAB_DASHBOARD },
             ItemMenu("Tareas de bodega", IconosMarlon.ListaAlt, onIrTareas),
             ItemMenu("Cerrar sesión", IconosMarlon.Salir, onCerrarSesion)
         ),
         accionSuperior = {
-            IconoConInsignia(IconosMarlon.Campana, "Notificaciones", 0) {}
+            IconoConInsignia(IconosMarlon.Campana, "Notificaciones", estado.reservasActivas) {}
         }
     ) { ampliado ->
-        if (tab == TAB_DASHBOARD) {
-            DashboardContenido(ampliado, onAnadirJuego = { tab = TAB_INVENTARIO })
-        } else {
-            SeccionPendiente(destinos[tab].etiqueta, destinos[tab].icono)
-        }
+        DashboardContenido(ampliado, estado, onAnadirJuego = onIrTareas)
     }
 }
 
 @Composable
-private fun DashboardContenido(ampliado: Boolean, onAnadirJuego: () -> Unit) {
+private fun DashboardContenido(ampliado: Boolean, estado: EstadoDashboard, onAnadirJuego: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -143,20 +142,20 @@ private fun DashboardContenido(ampliado: Boolean, onAnadirJuego: () -> Unit) {
                 Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                TarjetaVentasDia(Modifier.weight(1f).fillMaxHeight())
-                TarjetaUsuariosNuevos(Modifier.weight(1f).fillMaxHeight())
-                TarjetaStockCritico(Modifier.weight(1f).fillMaxHeight())
+                TarjetaVentasDia(Modifier.weight(1f).fillMaxHeight(), estado)
+                TarjetaPedidosDia(Modifier.weight(1f).fillMaxHeight(), estado)
+                TarjetaStockCritico(Modifier.weight(1f).fillMaxHeight(), estado)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                TarjetaRendimiento(Modifier.weight(2f))
-                TarjetaPedidos(Modifier.weight(1f))
+                TarjetaRendimiento(Modifier.weight(2f), estado)
+                TarjetaPedidos(Modifier.weight(1f), estado)
             }
         } else {
-            TarjetaVentasDia(Modifier.fillMaxWidth())
-            TarjetaUsuariosNuevos(Modifier.fillMaxWidth())
-            TarjetaStockCritico(Modifier.fillMaxWidth())
-            TarjetaRendimiento(Modifier.fillMaxWidth())
-            TarjetaPedidos(Modifier.fillMaxWidth())
+            TarjetaVentasDia(Modifier.fillMaxWidth(), estado)
+            TarjetaPedidosDia(Modifier.fillMaxWidth(), estado)
+            TarjetaStockCritico(Modifier.fillMaxWidth(), estado)
+            TarjetaRendimiento(Modifier.fillMaxWidth(), estado)
+            TarjetaPedidos(Modifier.fillMaxWidth(), estado)
         }
     }
 }
@@ -200,57 +199,54 @@ private fun TarjetaMetrica(
 }
 
 @Composable
-private fun Variacion(texto: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(IconosMarlon.Tendencia, null, tint = VerdeExito, modifier = Modifier.size(14.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = texto,
-            color = VerdeExito,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Normal
-            )
-        )
-    }
-}
-
-@Composable
-private fun TarjetaVentasDia(modifier: Modifier) =
+private fun TarjetaVentasDia(modifier: Modifier, estado: EstadoDashboard) =
     TarjetaMetrica(
         titulo = "Ventas del Día",
-        valor = "\$4'250.000 COP",
+        valor = estado.ingresosDelDia.comoPesos(),
         icono = IconosMarlon.Dinero,
         colorIcono = Cian,
         fondoIcono = Cian.copy(alpha = 0.12f),
         modifier = modifier
-    ) { Variacion("+15% vs ayer") }
+    ) {
+        Text(
+            text = "Pedidos entregados hoy",
+            color = TextoSecundario,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.Normal)
+        )
+    }
 
 @Composable
-private fun TarjetaUsuariosNuevos(modifier: Modifier) =
+private fun TarjetaPedidosDia(modifier: Modifier, estado: EstadoDashboard) =
     TarjetaMetrica(
-        titulo = "Usuarios Nuevos",
-        valor = "124",
-        icono = IconosMarlon.PersonaMas,
+        titulo = "Pedidos de Hoy",
+        valor = estado.pedidosDelDia.toString(),
+        icono = IconosMarlon.Carrito,
         colorIcono = Lila,
         fondoIcono = VioletaIntenso.copy(alpha = 0.25f),
         modifier = modifier
-    ) { Variacion("+5% vs semana pasada") }
+    ) {
+        Text(
+            text = "${estado.reservasActivas} reservas activas en total",
+            color = TextoSecundario,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.Normal)
+        )
+    }
 
 @Composable
-private fun TarjetaStockCritico(modifier: Modifier) =
+private fun TarjetaStockCritico(modifier: Modifier, estado: EstadoDashboard) =
     TarjetaMetrica(
         titulo = "Stock Crítico",
-        valor = "8 Títulos",
+        valor = "${estado.titulosStockCritico} ${if (estado.titulosStockCritico == 1) "Título" else "Títulos"}",
         icono = IconosMarlon.Alerta,
         colorIcono = RojoAlerta,
         fondoIcono = RojoAlertaFondo,
         modifier = modifier
     ) {
-        BarraSegmentada(total = 8, llenos = 6)
+        BarraSegmentada(total = estado.totalTitulos.coerceAtLeast(1), llenos = estado.titulosStockCritico)
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Requieren reposición inmediata",
+            text = if (estado.titulosStockCritico > 0) "Requieren reposición inmediata"
+            else "Inventario en buen nivel",
             color = TextoSecundario,
             style = MaterialTheme.typography.labelMedium.copy(
                 fontSize = 11.sp,
@@ -280,7 +276,7 @@ private fun BarraSegmentada(total: Int, llenos: Int) {
 // --- Rendimiento de ventas ------------------------------------------------------------------
 
 @Composable
-private fun TarjetaRendimiento(modifier: Modifier) {
+private fun TarjetaRendimiento(modifier: Modifier, estado: EstadoDashboard) {
     TarjetaPanel(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -292,31 +288,31 @@ private fun TarjetaRendimiento(modifier: Modifier) {
             EtiquetaNeon("Últimos 7 días", TextoClaro, FondoCampo)
         }
         Spacer(Modifier.height(16.dp))
-        GraficaBarras(DatosDemo.diasSemana, DatosDemo.ventasSemana)
+        GraficaBarras(estado.ventasSemana)
     }
 }
 
-/** Barras verticales (valores entre 0 y 1) con degradado cian → violeta. */
+/** Barras verticales (proporción 0..1) con degradado cian → violeta. */
 @Composable
-private fun GraficaBarras(etiquetas: List<String>, valores: List<Float>) {
+private fun GraficaBarras(barras: List<BarraDia>) {
     Row(
         Modifier.fillMaxWidth().height(200.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        etiquetas.forEachIndexed { i, dia ->
+        barras.forEach { barra ->
             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                     Box(
                         Modifier
                             .fillMaxWidth(0.6f)
-                            .fillMaxHeight(valores[i].coerceIn(0.05f, 1f))
+                            .fillMaxHeight(barra.proporcion.coerceIn(0.03f, 1f))
                             .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
                             .background(Brush.verticalGradient(listOf(Cian, VioletaIntenso)))
                     )
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = dia,
+                    text = barra.etiqueta,
                     color = TextoSecundario,
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontSize = 10.sp,
@@ -331,7 +327,7 @@ private fun GraficaBarras(etiquetas: List<String>, valores: List<Float>) {
 // --- Pedidos recientes ----------------------------------------------------------------------
 
 @Composable
-private fun TarjetaPedidos(modifier: Modifier) {
+private fun TarjetaPedidos(modifier: Modifier, estado: EstadoDashboard) {
     TarjetaPanel(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -340,25 +336,28 @@ private fun TarjetaPedidos(modifier: Modifier) {
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
                 modifier = Modifier.weight(1f)
             )
-            Text(
-                text = "Ver todos",
-                color = Cian,
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp)
-            )
         }
         Spacer(Modifier.height(14.dp))
+        if (estado.pedidosRecientes.isEmpty()) {
+            Text(
+                text = "Aún no hay pedidos registrados.",
+                color = TextoSecundario,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            DatosDemo.pedidosRecientes.forEach { FilaPedido(it) }
+            estado.pedidosRecientes.forEach { FilaPedido(it) }
         }
     }
 }
 
 @Composable
-private fun FilaPedido(pedido: Pedido) {
-    val (colorEstado, fondoEstado) = when (pedido.estado) {
-        EstadoPedido.COMPLETADO -> VerdeExito to VerdeExitoFondo
-        EstadoPedido.EN_TRANSITO -> Lila to VioletaIntenso.copy(alpha = 0.25f)
-        EstadoPedido.PENDIENTE -> TextoClaro to BordeTarjeta
+private fun FilaPedido(pedido: PedidoResumen) {
+    val (colorEstado, fondoEstado, etiqueta) = when (pedido.estado) {
+        Reserva.ESTADO_ENTREGADO -> Triple(VerdeExito, VerdeExitoFondo, "Entregado")
+        Reserva.ESTADO_PREPARADO -> Triple(Cian, Cian.copy(alpha = 0.15f), "Preparado")
+        else -> Triple(Lila, VioletaIntenso.copy(alpha = 0.25f), "Por preparar")
     }
     Row(
         modifier = Modifier
@@ -372,22 +371,17 @@ private fun FilaPedido(pedido: Pedido) {
             Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(BordeTarjeta),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                if (pedido.esAccesorio) IconosMarlon.Auricular else IconosMarlon.Gamepad,
-                null,
-                tint = TextoClaro,
-                modifier = Modifier.size(22.dp)
-            )
+            Icon(IconosMarlon.Gamepad, null, tint = TextoClaro, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = pedido.codigo,
+                text = pedido.cliente,
                 color = TextoClaro,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
             )
             Text(
-                text = pedido.producto,
+                text = pedido.detalle,
                 color = TextoSecundario,
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontSize = 11.sp,
@@ -397,10 +391,10 @@ private fun FilaPedido(pedido: Pedido) {
         }
         Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End) {
-            EtiquetaNeon(pedido.estado.etiqueta, colorEstado, fondoEstado)
+            EtiquetaNeon(etiqueta, colorEstado, fondoEstado)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = pedido.valor,
+                text = pedido.valor.comoPesos(),
                 color = TextoSecundario,
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontSize = 11.sp,

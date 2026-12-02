@@ -62,11 +62,11 @@ import com.example.marlonbros.ui.theme.VioletaIntenso
 private const val TAB_TAREAS = 0
 private const val TAB_INVENTARIO = 1
 private const val TAB_DESCUENTOS = 2
+private const val TAB_DASHBOARD_NAV = 3
 
 /**
  * Panel del empleado de bodega.
- * Pestañas: Tareas, Inventario, Descuentos, Soporte.
- * El menú lateral enlaza con el Dashboard general (se separará por rol cuando exista el backend).
+ * Pestañas: Tareas, Inventario, Descuentos, Dashboard (la última abre el Dashboard general).
  */
 @Composable
 fun PanelEmpleadoScreen(
@@ -87,7 +87,7 @@ fun PanelEmpleadoScreen(
             DestinoNav("Tareas", IconosMarlon.ListaAlt),
             DestinoNav("Inventario", IconosMarlon.Inventario),
             DestinoNav("Descuentos", IconosMarlon.Etiqueta),
-            DestinoNav("Soporte", IconosMarlon.Auricular)
+            DestinoNav("Dashboard", IconosMarlon.Tablero)
         )
     }
     val pendientes = estadoTareas.pendientes
@@ -95,10 +95,13 @@ fun PanelEmpleadoScreen(
     MarcoPanel(
         destinos = destinos,
         seleccionado = tab,
-        onSeleccionar = { tab = it },
+        onSeleccionar = { seleccion ->
+            // La pestaña Dashboard abre la pantalla de Dashboard; las demás cambian de pestaña.
+            if (seleccion == TAB_DASHBOARD_NAV) onIrDashboard() else tab = seleccion
+        },
         itemsMenu = listOf(
             ItemMenu("Tareas", IconosMarlon.ListaAlt) { tab = TAB_TAREAS },
-            ItemMenu("Dashboard general", IconosMarlon.Tablero, onIrDashboard),
+            ItemMenu("Dashboard", IconosMarlon.Tablero, onIrDashboard),
             ItemMenu("Cerrar sesión", IconosMarlon.Salir, onCerrarSesion)
         ),
         accionSuperior = {

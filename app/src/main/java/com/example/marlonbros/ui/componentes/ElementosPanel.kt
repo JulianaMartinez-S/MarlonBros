@@ -22,6 +22,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +33,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -36,6 +41,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.compose.AsyncImagePainter
 import com.example.marlonbros.datos.Producto
 import com.example.marlonbros.ui.iconos.IconosMarlon
 import com.example.marlonbros.ui.theme.BordeTarjeta
@@ -228,27 +235,41 @@ private val PaletasPortada = listOf(
 )
 
 /**
- * Portada de relleno de un juego (degradado + control). Se reemplazará por la imagen
- * servida desde Cloudinary cuando exista el backend.
+ * Portada de un juego. Si el producto tiene [Producto.imagenUrl] se muestra la imagen
+ * (servida, por ejemplo, desde Cloudinary); mientras carga o si falla se usa el degradado
+ * de relleno con el control, igual que antes.
  */
 @Composable
 fun PortadaJuego(juego: Producto, modifier: Modifier = Modifier) {
     val (inicio, fin) = PaletasPortada[Math.floorMod(juego.id.hashCode(), PaletasPortada.size)]
+    var imagenLista by remember(juego.imagenUrl) { mutableStateOf(false) }
+
     Box(
         modifier = modifier.background(Brush.linearGradient(listOf(inicio, fin))),
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            IconosMarlon.Gamepad,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.35f),
-            modifier = Modifier.fillMaxSize(0.45f)
-        )
-        Text(
-            text = juego.plataforma.uppercase(),
-            color = Color.White.copy(alpha = 0.85f),
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp),
-            modifier = Modifier.align(Alignment.BottomStart).padding(8.dp)
-        )
+        if (juego.imagenUrl.isNotBlank()) {
+            AsyncImage(
+                model = juego.imagenUrl,
+                contentDescription = juego.nombre,
+                contentScale = ContentScale.Crop,
+                onState = { estado -> imagenLista = estado is AsyncImagePainter.State.Success },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        if (!imagenLista) {
+            Icon(
+                IconosMarlon.Gamepad,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.35f),
+                modifier = Modifier.fillMaxSize(0.45f)
+            )
+            Text(
+                text = juego.plataforma.uppercase(),
+                color = Color.White.copy(alpha = 0.85f),
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp),
+                modifier = Modifier.align(Alignment.BottomStart).padding(8.dp)
+            )
+        }
     }
 }

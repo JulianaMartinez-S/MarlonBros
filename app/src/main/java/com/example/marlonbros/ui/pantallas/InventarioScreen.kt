@@ -246,6 +246,7 @@ private fun FormularioProducto(
     var categoria by remember { mutableStateOf(producto.categoria.ifBlank { null as String? }) }
     var precio by remember { mutableStateOf(if (producto.precio > 0) producto.precio.toString() else "") }
     var stock by remember { mutableStateOf(if (editando) producto.stock.toString() else "") }
+    var imagenUrl by remember { mutableStateOf(producto.imagenUrl) }
 
     val precioNum = precio.toIntOrNull() ?: 0
     val stockNum = stock.toIntOrNull() ?: 0
@@ -314,6 +315,13 @@ private fun FormularioProducto(
                     iconoEtiqueta = IconosMarlon.Inventario,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
+                CampoNeon(
+                    etiqueta = "URL de imagen (opcional)",
+                    valor = imagenUrl,
+                    onValorChange = { imagenUrl = it },
+                    marcador = "https://res.cloudinary.com/…",
+                    iconoEtiqueta = IconosMarlon.Etiqueta
+                )
 
                 Spacer(Modifier.height(4.dp))
 
@@ -333,7 +341,8 @@ private fun FormularioProducto(
                                     plataforma = plataforma.orEmpty(),
                                     categoria = categoria.orEmpty(),
                                     precio = precioNum,
-                                    stock = stockNum
+                                    stock = stockNum,
+                                    imagenUrl = imagenUrl.trim()
                                 )
                             )
                         },

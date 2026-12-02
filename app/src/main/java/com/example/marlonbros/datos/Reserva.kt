@@ -25,9 +25,16 @@ data class Reserva(
 ) {
     companion object {
         const val COLECCION = "reservas"
+        const val CAMPO_ESTADO = "estado"
 
-        /** Reservada, pendiente de pago en el establecimiento. */
+        /** Reservada, pendiente de preparar y de pago en el establecimiento. */
         const val ESTADO_PENDIENTE = "PENDIENTE_PAGO"
+
+        /** Pedido alistado por el empleado, listo para que el cliente pase a pagar y recoger. */
+        const val ESTADO_PREPARADO = "PREPARADO"
+
+        /** Pedido entregado y pagado en el establecimiento. Tarea terminada. */
+        const val ESTADO_ENTREGADO = "ENTREGADO"
     }
 }
 

@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,9 +34,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.marlonbros.datos.DatosDemo
 import com.example.marlonbros.datos.InventarioViewModel
-import com.example.marlonbros.datos.Tarea
+import com.example.marlonbros.datos.Reserva
+import com.example.marlonbros.datos.TareasViewModel
+import com.example.marlonbros.datos.comoPesos
+import com.example.marlonbros.ui.componentes.BotonCompacto
 import com.example.marlonbros.ui.componentes.CampoBusqueda
 import com.example.marlonbros.ui.componentes.DestinoNav
 import com.example.marlonbros.ui.componentes.EtiquetaNeon
@@ -52,8 +53,10 @@ import com.example.marlonbros.ui.theme.Cian
 import com.example.marlonbros.ui.theme.FondoCampo
 import com.example.marlonbros.ui.theme.Lila
 import com.example.marlonbros.ui.theme.MarlonBrosTheme
+import com.example.marlonbros.ui.theme.RojoAlerta
 import com.example.marlonbros.ui.theme.TextoClaro
 import com.example.marlonbros.ui.theme.TextoSecundario
+import com.example.marlonbros.ui.theme.VerdeExito
 import com.example.marlonbros.ui.theme.VioletaIntenso
 
 private const val TAB_TAREAS = 0
@@ -69,14 +72,15 @@ private const val TAB_DESCUENTOS = 2
 fun PanelEmpleadoScreen(
     onIrDashboard: () -> Unit = {},
     onCerrarSesion: () -> Unit = {},
-    inventarioVM: InventarioViewModel = viewModel()
+    inventarioVM: InventarioViewModel = viewModel(),
+    tareasVM: TareasViewModel = viewModel()
 ) {
     // El estado vive aquí para no perderse al cambiar de pestaña.
     var tab by rememberSaveable { mutableIntStateOf(TAB_TAREAS) }
     var busqueda by rememberSaveable { mutableStateOf("") }
-    var completadas by rememberSaveable { mutableStateOf(listOf<Int>()) }
 
     val estadoInventario by inventarioVM.estado.collectAsState()
+    val estadoTareas by tareasVM.estado.collectAsState()
 
     val destinos = remember {
         listOf(
@@ -86,7 +90,7 @@ fun PanelEmpleadoScreen(
             DestinoNav("Soporte", IconosMarlon.Auricular)
         )
     }
-    val pendientes = DatosDemo.tareas.filter { it.id !in completadas }
+    val pendientes = estadoTareas.pendientes
 
     MarcoPanel(
         destinos = destinos,
@@ -103,11 +107,11 @@ fun PanelEmpleadoScreen(
     ) { ampliado ->
         when (tab) {
             TAB_TAREAS -> TareasContenido(
-                ampliado = ampliado,
+                estado = estadoTareas,
                 busqueda = busqueda,
                 onBusqueda = { busqueda = it },
-                pendientes = pendientes,
-                onCompletar = { completadas = completadas + it }
+                onPreparar = { tareasVM.marcarPreparado(it) },
+                onEntregar = { tareasVM.marcarEntregado(it) }
             )
             TAB_INVENTARIO -> InventarioContenido(
                 estado = estadoInventario,
@@ -128,16 +132,17 @@ fun PanelEmpleadoScreen(
 
 @Composable
 private fun TareasContenido(
-    ampliado: Boolean,
+    estado: com.example.marlonbros.datos.EstadoTareas,
     busqueda: String,
     onBusqueda: (String) -> Unit,
-    pendientes: List<Tarea>,
-    onCompletar: (Int) -> Unit
+    onPreparar: (String) -> Unit,
+    onEntregar: (String) -> Unit
 ) {
-    val visibles = pendientes.filter {
+    val visibles = estado.pendientes.filter { reserva ->
         busqueda.isBlank() ||
-                it.titulo.contains(busqueda, ignoreCase = true) ||
-                it.detalle.contains(busqueda, ignoreCase = true)
+                reserva.nombreCliente.contains(busqueda, ignoreCase = true) ||
+                reserva.items.any { it.nombre.contains(busqueda, ignoreCase = true) } ||
+                reserva.items.any { it.codigo.contains(busqueda, ignoreCase = true) }
     }
     Column(
         modifier = Modifier
@@ -149,95 +154,146 @@ private fun TareasContenido(
         CampoBusqueda(
             valor = busqueda,
             onValorChange = onBusqueda,
-            marcador = "Buscar por código o nombre de producto…"
+            marcador = "Buscar por cliente, producto o código…"
         )
-        TarjetaTareas(Modifier.fillMaxWidth(), visibles, onCompletar)
+        TarjetaTareas(
+            modifier = Modifier.fillMaxWidth(),
+            cargando = estado.cargando,
+            error = estado.error,
+            reservas = visibles,
+            onPreparar = onPreparar,
+            onEntregar = onEntregar
+        )
     }
 }
 
 @Composable
-private fun TarjetaTareas(modifier: Modifier, tareas: List<Tarea>, onCompletar: (Int) -> Unit) {
+private fun TarjetaTareas(
+    modifier: Modifier,
+    cargando: Boolean,
+    error: String?,
+    reservas: List<Reserva>,
+    onPreparar: (String) -> Unit,
+    onEntregar: (String) -> Unit
+) {
     TarjetaPanel(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Icon(IconosMarlon.ListaAlt, null, tint = Lila, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))
             Text(
-                text = "Tareas Pendientes",
+                text = "Pedidos por atender",
                 color = TextoClaro,
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
                 modifier = Modifier.weight(1f)
             )
             EtiquetaNeon(
-                texto = "${tareas.size} TAREAS",
+                texto = "${reservas.size} TAREAS",
                 colorTexto = TextoClaro,
                 colorFondo = BordeTarjeta
             )
         }
         Spacer(Modifier.height(14.dp))
-        if (tareas.isEmpty()) {
-            Text(
-                text = "No hay tareas pendientes",
+        when {
+            cargando -> Text(
+                text = "Cargando pedidos…",
+                color = TextoSecundario,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(vertical = 12.dp)
+            )
+            error != null -> Text(
+                text = error,
+                color = RojoAlerta,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(vertical = 12.dp)
+            )
+            reservas.isEmpty() -> Text(
+                text = "No hay pedidos pendientes por preparar o entregar.",
                 color = TextoSecundario,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(vertical = 12.dp)
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            tareas.forEach { FilaTarea(it, onCompletar) }
+            reservas.forEach { FilaTarea(it, onPreparar, onEntregar) }
         }
     }
 }
 
 @Composable
-private fun FilaTarea(tarea: Tarea, onCompletar: (Int) -> Unit) {
-    val acento = if (tarea.esStock) Lila else Cian
-    Row(
+private fun FilaTarea(
+    reserva: Reserva,
+    onPreparar: (String) -> Unit,
+    onEntregar: (String) -> Unit
+) {
+    // Preparar (PENDIENTE_PAGO) usa acento violeta; entregar (PREPARADO) usa acento cian.
+    val porPreparar = reserva.estado == Reserva.ESTADO_PENDIENTE
+    val acento = if (porPreparar) Lila else Cian
+    val accion = if (porPreparar) "Preparar pedido" else "Entregar pedido"
+    val detalleEstado = if (porPreparar) "Por preparar" else "Preparado · listo para entregar"
+
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(FondoCampo)
-            .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Box(
-            Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(
-                    if (tarea.esStock) VioletaIntenso.copy(alpha = 0.25f) else Cian.copy(alpha = 0.12f)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                if (tarea.esStock) IconosMarlon.Sincronizar else IconosMarlon.Inventario,
-                null,
-                tint = acento,
-                modifier = Modifier.size(22.dp)
-            )
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = tarea.titulo,
-                color = if (tarea.esStock) Lila else TextoClaro,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
-            )
-            Text(
-                text = tarea.detalle,
-                color = TextoSecundario,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Normal
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        if (porPreparar) VioletaIntenso.copy(alpha = 0.25f) else Cian.copy(alpha = 0.12f)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    if (porPreparar) IconosMarlon.Inventario else IconosMarlon.Carrito,
+                    null,
+                    tint = acento,
+                    modifier = Modifier.size(22.dp)
                 )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = accion,
+                    color = if (porPreparar) Lila else TextoClaro,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+                )
+                Text(
+                    text = "${reserva.nombreCliente.ifBlank { "Cliente" }} · " +
+                            "${reserva.unidades} ${if (reserva.unidades == 1) "artículo" else "artículos"} · " +
+                            reserva.total.comoPesos(),
+                    color = TextoSecundario,
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp)
+                )
+            }
+            EtiquetaNeon(
+                texto = detalleEstado,
+                colorTexto = if (porPreparar) Lila else VerdeExito,
+                colorFondo = BordeTarjeta
             )
         }
-        IconButton(onClick = { onCompletar(tarea.id) }) {
-            Icon(
-                IconosMarlon.CheckCirculo,
-                contentDescription = "Marcar como hecha: ${tarea.titulo}",
-                tint = TextoSecundario
+
+        // Listado breve de los productos del pedido.
+        reserva.items.forEach { item ->
+            Text(
+                text = "• ${item.cantidad}× ${item.nombre} (${item.plataforma})",
+                color = TextoClaro.copy(alpha = 0.85f),
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+                modifier = Modifier.padding(start = 52.dp)
             )
         }
+
+        BotonCompacto(
+            texto = if (porPreparar) "MARCAR COMO PREPARADO" else "MARCAR COMO ENTREGADO",
+            onClick = { if (porPreparar) onPreparar(reserva.id) else onEntregar(reserva.id) },
+            icono = IconosMarlon.CheckCirculo,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 

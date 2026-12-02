@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.datos.PerfilViewModel
 import com.example.marlonbros.datos.TiendaViewModel
 import com.example.marlonbros.datos.Usuario
 import com.example.marlonbros.ui.componentes.DestinoNav
@@ -29,6 +30,7 @@ import com.example.marlonbros.ui.theme.VerdeExito
 private const val TAB_CATALOGO = 0
 private const val TAB_OFERTAS = 1
 private const val TAB_CARRITO = 2
+private const val TAB_CUENTA = 3
 private const val JUEGOS_POR_PAGINA = 4
 
 /**
@@ -44,6 +46,12 @@ fun PanelClienteScreen(
     tienda: TiendaViewModel = viewModel()
 ) {
     val estado by tienda.estado.collectAsState()
+
+    val perfilVM: PerfilViewModel = viewModel(
+        key = "perfil_${usuario?.uid.orEmpty()}",
+        factory = PerfilViewModel.factory(usuario?.uid)
+    )
+    val estadoPerfil by perfilVM.estado.collectAsState()
 
     var tab by rememberSaveable { mutableIntStateOf(TAB_CATALOGO) }
     var categoria by rememberSaveable { mutableStateOf("Todos") }
@@ -105,6 +113,10 @@ fun PanelClienteScreen(
                 onQuitar = { tienda.quitar(it) },
                 onPagar = { tienda.crearReserva(usuario) },
                 onIrCatalogo = { tab = TAB_CATALOGO }
+            )
+            TAB_CUENTA -> PerfilContenido(
+                usuario = usuario,
+                estado = estadoPerfil
             )
             else -> SeccionPendiente(destinos[tab].etiqueta, destinos[tab].icono)
         }

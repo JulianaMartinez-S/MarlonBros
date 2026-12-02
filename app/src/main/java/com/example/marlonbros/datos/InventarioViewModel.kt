@@ -80,4 +80,51 @@ class InventarioViewModel(
     fun limpiarMensajes() {
         _estado.update { it.copy(error = null, mensajeExito = null) }
     }
+
+    /**
+     * Activa un descuento de [porcentaje]% sobre [producto]:
+     * guarda el precio actual como precioAnterior, rebaja el precio y pone la etiqueta "-X%".
+     * Si ya tenía un descuento, lo recalcula a partir del precio original (precioAnterior).
+     */
+    fun activarDescuento(producto: Producto, porcentaje: Int) {
+        if (porcentaje !in 1..99) {
+            _estado.update { it.copy(error = "El descuento debe estar entre 1% y 99%.") }
+            return
+        }
+        // Precio base: si ya hay descuento activo, parte del original, no del ya rebajado.
+        val precioBase = producto.precioAnterior ?: producto.precio
+        val nuevoPrecio = (precioBase * (100 - porcentaje) / 100).coerceAtLeast(1)
+        val conDescuento = producto.copy(
+            precio = nuevoPrecio,
+            precioAnterior = precioBase,
+            etiqueta = "-$porcentaje%"
+        )
+        viewModelScope.launch {
+            _estado.update { it.copy(guardando = true, error = null, mensajeExito = null) }
+            repositorio.actualizarProducto(conDescuento)
+                .onSuccess {
+                    _estado.update {
+                        it.copy(guardando = false, mensajeExito = "Descuento del $porcentaje% activado.")
+                    }
+                }
+                .onFailure { ex -> _estado.update { it.copy(guardando = false, error = ex.message) } }
+        }
+    }
+
+    /** Desactiva el descuento de [producto]: restaura el precio original y borra la etiqueta. */
+    fun quitarDescuento(producto: Producto) {
+        val sinDescuento = producto.copy(
+            precio = producto.precioAnterior ?: producto.precio,
+            precioAnterior = null,
+            etiqueta = null
+        )
+        viewModelScope.launch {
+            _estado.update { it.copy(guardando = true, error = null, mensajeExito = null) }
+            repositorio.actualizarProducto(sinDescuento)
+                .onSuccess {
+                    _estado.update { it.copy(guardando = false, mensajeExito = "Descuento desactivado.") }
+                }
+                .onFailure { ex -> _estado.update { it.copy(guardando = false, error = ex.message) } }
+        }
+    }
 }

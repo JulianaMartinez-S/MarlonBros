@@ -27,6 +27,7 @@ import com.example.marlonbros.ui.theme.TextoSecundario
 import com.example.marlonbros.ui.theme.VerdeExito
 
 private const val TAB_CATALOGO = 0
+private const val TAB_OFERTAS = 1
 private const val TAB_CARRITO = 2
 private const val JUEGOS_POR_PAGINA = 4
 
@@ -90,6 +91,12 @@ fun PanelClienteScreen(
                 onCargarMas = { visibles += JUEGOS_POR_PAGINA },
                 onAgregar = { tienda.agregar(it) },
                 onSembrarDemo = { tienda.sembrarProductosDemo() }
+            )
+            TAB_OFERTAS -> OfertasContenido(
+                productos = estado.productos,
+                cargando = estado.cargando,
+                error = estado.error,
+                onAgregar = { tienda.agregar(it) }
             )
             TAB_CARRITO -> CarritoScreen(
                 estado = estado,

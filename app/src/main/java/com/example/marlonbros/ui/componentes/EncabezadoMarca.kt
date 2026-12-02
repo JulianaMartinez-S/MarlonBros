@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.shadow.Shadow as SombraForma
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -59,7 +60,7 @@ fun EncabezadoMarca(
         }
         Image(
             painter = painterResource(R.drawable.logo),
-            contentDescription = "Logo Marlon Bros",
+            contentDescription = stringResource(R.string.logo_desc),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(tamanoLogo)

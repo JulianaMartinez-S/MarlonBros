@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     implementation(libs.coil.compose)
+    implementation(libs.androidx.appcompat)
 
     // Firebase
     implementation(platform(libs.firebase.bom))

@@ -33,10 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.DatosDemo
 import com.example.marlonbros.datos.EstadoInventario
 import com.example.marlonbros.datos.Producto
@@ -90,20 +92,20 @@ fun InventarioContenido(
             Icon(IconosMarlon.Inventario, null, tint = Lila, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(10.dp))
             Text(
-                text = "Inventario",
+                text = stringResource(R.string.inv_titulo),
                 color = TextoClaro,
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier.weight(1f)
             )
             EtiquetaNeon(
-                texto = "${estado.productos.size} PRODUCTOS",
+                texto = stringResource(R.string.inv_productos, estado.productos.size),
                 colorTexto = TextoClaro,
                 colorFondo = BordeTarjeta
             )
         }
 
         BotonCompacto(
-            texto = "AÑADIR PRODUCTO",
+            texto = stringResource(R.string.inv_anadir),
             onClick = { enEdicion = Producto() },
             icono = IconosMarlon.Mas,
             modifier = Modifier.fillMaxWidth()
@@ -116,7 +118,7 @@ fun InventarioContenido(
             ) { CircularProgressIndicator(color = Cian) }
 
             estado.productos.isEmpty() -> Text(
-                text = "No hay productos en el inventario. Añade el primero.",
+                text = stringResource(R.string.inv_vacio),
                 color = TextoSecundario,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(vertical = 12.dp)
@@ -136,10 +138,10 @@ fun InventarioContenido(
         AlertDialog(
             onDismissRequest = onLimpiarMensajes,
             containerColor = FondoTarjeta,
-            title = { Text("Ocurrió un error", color = RojoAlerta) },
+            title = { Text(stringResource(R.string.comun_error_titulo), color = RojoAlerta) },
             text = { Text(estado.error, color = TextoSecundario) },
             confirmButton = {
-                TextButton(onClick = onLimpiarMensajes) { Text("Entendido", color = Cian) }
+                TextButton(onClick = onLimpiarMensajes) { Text(stringResource(R.string.comun_entendido), color = Cian) }
             }
         )
     }
@@ -157,20 +159,20 @@ fun InventarioContenido(
         AlertDialog(
             onDismissRequest = { porEliminar = null },
             containerColor = FondoTarjeta,
-            title = { Text("Eliminar producto", color = TextoClaro) },
+            title = { Text(stringResource(R.string.inv_eliminar_titulo), color = TextoClaro) },
             text = {
                 Text(
-                    "¿Seguro que quieres eliminar \"${producto.nombre}\"? Esta acción no se puede deshacer.",
+                    stringResource(R.string.inv_eliminar_texto, producto.nombre),
                     color = TextoSecundario
                 )
             },
             confirmButton = {
                 TextButton(onClick = { onEliminar(producto.id) }) {
-                    Text("Eliminar", color = RojoAlerta)
+                    Text(stringResource(R.string.inv_eliminar_boton), color = RojoAlerta)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { porEliminar = null }) { Text("Cancelar", color = TextoSecundario) }
+                TextButton(onClick = { porEliminar = null }) { Text(stringResource(R.string.comun_cancelar), color = TextoSecundario) }
             }
         )
     }
@@ -191,7 +193,7 @@ private fun FilaInventario(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = producto.nombre.ifBlank { "(Sin nombre)" },
+                    text = producto.nombre.ifBlank { stringResource(R.string.inv_sin_nombre) },
                     color = TextoClaro,
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontSize = 16.sp,
@@ -215,17 +217,17 @@ private fun FilaInventario(
                     )
                     Spacer(Modifier.width(10.dp))
                     EtiquetaNeon(
-                        texto = "Stock: ${producto.stock}",
+                        texto = stringResource(R.string.inv_stock, producto.stock),
                         colorTexto = if (producto.stock > 0) VerdeExito else RojoAlerta,
                         colorFondo = FondoCampo
                     )
                 }
             }
             IconButton(onClick = onEditar) {
-                Icon(IconosMarlon.ListaAlt, "Editar ${producto.nombre}", tint = Cian, modifier = Modifier.size(22.dp))
+                Icon(IconosMarlon.ListaAlt, stringResource(R.string.inv_editar, producto.nombre), tint = Cian, modifier = Modifier.size(22.dp))
             }
             IconButton(onClick = onEliminar) {
-                Icon(IconosMarlon.Basura, "Eliminar ${producto.nombre}", tint = RojoAlerta, modifier = Modifier.size(22.dp))
+                Icon(IconosMarlon.Basura, stringResource(R.string.inv_eliminar, producto.nombre), tint = RojoAlerta, modifier = Modifier.size(22.dp))
             }
         }
     }
@@ -259,7 +261,7 @@ private fun FormularioProducto(
         containerColor = FondoTarjeta,
         title = {
             Text(
-                text = if (editando) "Editar producto" else "Nuevo producto",
+                text = if (editando) stringResource(R.string.inv_editar_producto) else stringResource(R.string.inv_nuevo_producto),
                 color = Cian,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
             )
@@ -270,56 +272,56 @@ private fun FormularioProducto(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 CampoNeon(
-                    etiqueta = "Código",
+                    etiqueta = stringResource(R.string.inv_codigo),
                     valor = codigo,
                     onValorChange = { codigo = it },
-                    marcador = "Ej: MB-0009",
+                    marcador = stringResource(R.string.inv_codigo_marcador),
                     iconoEtiqueta = IconosMarlon.Escaner
                 )
                 CampoNeon(
-                    etiqueta = "Nombre",
+                    etiqueta = stringResource(R.string.inv_nombre),
                     valor = nombre,
                     onValorChange = { nombre = it },
-                    marcador = "Nombre del juego",
+                    marcador = stringResource(R.string.inv_nombre_marcador),
                     iconoEtiqueta = IconosMarlon.Gamepad
                 )
                 SelectorNeon(
-                    etiqueta = "Plataforma",
+                    etiqueta = stringResource(R.string.inv_plataforma),
                     opciones = PLATAFORMAS,
                     seleccion = plataforma,
                     onSeleccion = { plataforma = it },
-                    marcador = "Selecciona una plataforma",
+                    marcador = stringResource(R.string.inv_plataforma_marcador),
                     iconoEtiqueta = IconosMarlon.Gamepad
                 )
                 SelectorNeon(
-                    etiqueta = "Categoría",
+                    etiqueta = stringResource(R.string.inv_categoria),
                     opciones = CATEGORIAS,
                     seleccion = categoria,
                     onSeleccion = { categoria = it },
-                    marcador = "Selecciona una categoría",
+                    marcador = stringResource(R.string.inv_categoria_marcador),
                     iconoEtiqueta = IconosMarlon.Etiqueta
                 )
                 CampoNeon(
-                    etiqueta = "Precio (COP)",
+                    etiqueta = stringResource(R.string.inv_precio),
                     valor = precio,
                     onValorChange = { nuevo -> precio = nuevo.filter { it.isDigit() } },
-                    marcador = "Ej: 240000",
+                    marcador = stringResource(R.string.inv_precio_marcador),
                     iconoEtiqueta = IconosMarlon.Dinero,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
                 CampoNeon(
-                    etiqueta = "Stock",
+                    etiqueta = stringResource(R.string.inv_stock_label),
                     valor = stock,
                     onValorChange = { nuevo -> stock = nuevo.filter { it.isDigit() } },
-                    marcador = "Unidades disponibles",
+                    marcador = stringResource(R.string.inv_stock_marcador),
                     iconoEtiqueta = IconosMarlon.Inventario,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
                 CampoNeon(
-                    etiqueta = "URL de imagen (opcional)",
+                    etiqueta = stringResource(R.string.inv_imagen_url),
                     valor = imagenUrl,
                     onValorChange = { imagenUrl = it },
-                    marcador = "https://res.cloudinary.com/…",
+                    marcador = stringResource(R.string.inv_imagen_url_marcador),
                     iconoEtiqueta = IconosMarlon.Etiqueta
                 )
 
@@ -331,7 +333,7 @@ private fun FormularioProducto(
                     }
                 } else {
                     BotonCompacto(
-                        texto = if (editando) "GUARDAR" else "CREAR",
+                        texto = if (editando) stringResource(R.string.inv_guardar) else stringResource(R.string.inv_crear),
                         onClick = {
                             if (!valido) return@BotonCompacto
                             onGuardar(
@@ -353,13 +355,13 @@ private fun FormularioProducto(
                     )
                     if (!valido) {
                         Text(
-                            text = "Completa todos los campos (precio y stock válidos) para continuar.",
+                            text = stringResource(R.string.inv_form_incompleto),
                             color = TextoSecundario,
                             style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp)
                         )
                     }
                     BotonContorno(
-                        texto = "Cancelar",
+                        texto = stringResource(R.string.comun_cancelar),
                         onClick = onCerrar,
                         modifier = Modifier.fillMaxWidth()
                     )

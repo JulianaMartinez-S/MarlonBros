@@ -29,10 +29,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.EstadoInventario
 import com.example.marlonbros.datos.Producto
 import com.example.marlonbros.datos.comoPesos
@@ -73,14 +75,14 @@ fun DescuentosContenido(
             Icon(IconosMarlon.Etiqueta, null, tint = Lila, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(10.dp))
             Text(
-                text = "Descuentos",
+                text = stringResource(R.string.desc_titulo),
                 color = TextoClaro,
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier.weight(1f)
             )
             val activos = estado.productos.count { it.precioAnterior != null }
             EtiquetaNeon(
-                texto = "$activos ACTIVOS",
+                texto = stringResource(R.string.desc_activos, activos),
                 colorTexto = if (activos > 0) RojoAlerta else TextoClaro,
                 colorFondo = BordeTarjeta
             )
@@ -93,7 +95,7 @@ fun DescuentosContenido(
             ) { CircularProgressIndicator(color = Cian) }
 
             estado.productos.isEmpty() -> Text(
-                text = "No hay productos para aplicar descuentos.",
+                text = stringResource(R.string.desc_vacio),
                 color = TextoSecundario,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(vertical = 12.dp)
@@ -121,10 +123,10 @@ fun DescuentosContenido(
         AlertDialog(
             onDismissRequest = onLimpiarMensajes,
             containerColor = FondoTarjeta,
-            title = { Text("Ocurrió un error", color = RojoAlerta) },
+            title = { Text(stringResource(R.string.comun_error_titulo), color = RojoAlerta) },
             text = { Text(estado.error, color = TextoSecundario) },
             confirmButton = {
-                TextButton(onClick = onLimpiarMensajes) { Text("Entendido", color = Cian) }
+                TextButton(onClick = onLimpiarMensajes) { Text(stringResource(R.string.comun_entendido), color = Cian) }
             }
         )
     }
@@ -150,7 +152,7 @@ private fun FilaDescuento(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = producto.nombre.ifBlank { "(Sin nombre)" },
+                    text = producto.nombre.ifBlank { stringResource(R.string.inv_sin_nombre) },
                     color = TextoClaro,
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontSize = 16.sp,
@@ -199,20 +201,20 @@ private fun FilaDescuento(
 
         Row(verticalAlignment = Alignment.Bottom) {
             SelectorNeon(
-                etiqueta = "Porcentaje de descuento",
+                etiqueta = stringResource(R.string.desc_porcentaje),
                 opciones = PORCENTAJES.map { "$it%" },
                 seleccion = "$porcentaje%",
                 onSeleccion = { texto ->
                     texto.removeSuffix("%").toIntOrNull()?.let(onPorcentaje)
                 },
-                marcador = "Selecciona un porcentaje",
+                marcador = stringResource(R.string.desc_porcentaje_marcador),
                 iconoEtiqueta = IconosMarlon.Etiqueta,
                 modifier = Modifier.weight(1f)
             )
             Spacer(Modifier.width(14.dp))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = if (tieneDescuento) "Activo" else "Inactivo",
+                    text = if (tieneDescuento) stringResource(R.string.desc_activo) else stringResource(R.string.desc_inactivo),
                     color = if (tieneDescuento) VerdeExito else TextoSecundario,
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp)
                 )

@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,14 +58,14 @@ fun BarraSuperiorMarca(
         ) {
             if (onMenu != null) {
                 IconButton(onClick = onMenu) {
-                    Icon(IconosMarlon.Menu, contentDescription = "Abrir menú", tint = TextoClaro)
+                    Icon(IconosMarlon.Menu, contentDescription = stringResource(R.string.abrir_menu), tint = TextoClaro)
                 }
             } else {
                 Spacer(Modifier.width(8.dp))
             }
             Image(
                 painter = painterResource(R.drawable.logo),
-                contentDescription = "Logo Marlon Bros",
+                contentDescription = stringResource(R.string.logo_desc),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.size(36.dp).clip(CircleShape)
             )

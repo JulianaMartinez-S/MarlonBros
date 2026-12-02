@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -42,6 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.AuthViewModel
 import com.example.marlonbros.ui.componentes.BotonDegradado
 import com.example.marlonbros.ui.componentes.CampoNeon
@@ -101,13 +103,13 @@ fun RecuperarPasswordScreen(
                 EncabezadoMarca(
                     tamanoLogo = 96.dp,
                     separacion = 18.dp,
-                    subtitulo = "RECUPERAR CONTRASEÑA",
+                    subtitulo = stringResource(R.string.recuperar_subtitulo),
                     brilloLogo = true,
                     logoCircular = true
                 )
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    text = "Ingresa el correo asociado a tu cuenta y te enviaremos un enlace para restablecer tu clave.",
+                    text = stringResource(R.string.recuperar_instruccion),
                     color = Color.White.copy(alpha = 0.78f),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
@@ -116,7 +118,7 @@ fun RecuperarPasswordScreen(
                 Spacer(Modifier.height(28.dp))
 
                 CampoNeon(
-                    etiqueta = "CORREO ELECTRÓNICO",
+                    etiqueta = stringResource(R.string.sesion_correo),
                     valor = correo,
                     onValorChange = {
                         correo = it
@@ -124,7 +126,7 @@ fun RecuperarPasswordScreen(
                             authViewModel.limpiarMensajes()
                         }
                     },
-                    marcador = "ejemplo@correo.com",
+                    marcador = stringResource(R.string.reg_correo_marcador),
                     icono = IconosMarlon.Correo,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
@@ -163,7 +165,7 @@ fun RecuperarPasswordScreen(
                     )
                 } else {
                     BotonDegradado(
-                        texto = "ENVIAR ENLACE",
+                        texto = stringResource(R.string.recuperar_enviar),
                         onClick = { authViewModel.recuperarContrasena(correo) },
                         colorTexto = TextoBotonOscuro,
                         pesoTexto = FontWeight.Medium,
@@ -177,7 +179,7 @@ fun RecuperarPasswordScreen(
                     enabled = !estado.cargando
                 ) {
                     Text(
-                        text = "Volver a Iniciar Sesión",
+                        text = stringResource(R.string.recuperar_volver),
                         color = Cian,
                         style = MaterialTheme.typography.labelMedium
                     )

@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.marlonbros.R
@@ -69,7 +70,7 @@ fun MarcoPanel(
                 ) {
                     Image(
                         painter = painterResource(R.drawable.logo),
-                        contentDescription = "Logo Marlon Bros",
+                        contentDescription = stringResource(R.string.logo_desc),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(40.dp).clip(CircleShape)
                     )

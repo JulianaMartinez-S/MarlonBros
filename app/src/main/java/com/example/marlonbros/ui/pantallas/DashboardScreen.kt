@@ -31,11 +31,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.BarraDia
 import com.example.marlonbros.datos.DashboardViewModel
 import com.example.marlonbros.datos.EstadoDashboard
@@ -76,14 +78,21 @@ fun DashboardScreen(
     dashboardVM: DashboardViewModel = viewModel()
 ) {
     val estado by dashboardVM.estado.collectAsState()
-    val destinos = remember {
+    val etTareas = stringResource(R.string.nav_tareas)
+    val etInventario = stringResource(R.string.nav_inventario)
+    val etDescuentos = stringResource(R.string.nav_descuentos)
+    val etDashboard = stringResource(R.string.nav_dashboard)
+    val destinos = remember(etTareas, etInventario, etDescuentos, etDashboard) {
         listOf(
-            DestinoNav("Tareas", IconosMarlon.ListaAlt),
-            DestinoNav("Inventario", IconosMarlon.Inventario),
-            DestinoNav("Descuentos", IconosMarlon.Etiqueta),
-            DestinoNav("Dashboard", IconosMarlon.Tablero)
+            DestinoNav(etTareas, IconosMarlon.ListaAlt),
+            DestinoNav(etInventario, IconosMarlon.Inventario),
+            DestinoNav(etDescuentos, IconosMarlon.Etiqueta),
+            DestinoNav(etDashboard, IconosMarlon.Tablero)
         )
     }
+    val etTareasBodega = stringResource(R.string.nav_tareas_bodega)
+    val etCerrarSesion = stringResource(R.string.nav_cerrar_sesion)
+    val etNotificaciones = stringResource(R.string.nav_notificaciones)
     MarcoPanel(
         destinos = destinos,
         seleccionado = TAB_DASHBOARD_NAV,
@@ -92,11 +101,11 @@ fun DashboardScreen(
             if (seleccion != TAB_DASHBOARD_NAV) onIrTareas()
         },
         itemsMenu = listOf(
-            ItemMenu("Tareas de bodega", IconosMarlon.ListaAlt, onIrTareas),
-            ItemMenu("Cerrar sesión", IconosMarlon.Salir, onCerrarSesion)
+            ItemMenu(etTareasBodega, IconosMarlon.ListaAlt, onIrTareas),
+            ItemMenu(etCerrarSesion, IconosMarlon.Salir, onCerrarSesion)
         ),
         accionSuperior = {
-            IconoConInsignia(IconosMarlon.Campana, "Notificaciones", estado.reservasActivas) {}
+            IconoConInsignia(IconosMarlon.Campana, etNotificaciones, estado.reservasActivas) {}
         }
     ) { ampliado ->
         DashboardContenido(ampliado, estado, onAnadirJuego = onIrTareas)
@@ -119,22 +128,22 @@ private fun DashboardContenido(ampliado: Boolean, estado: EstadoDashboard, onAna
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "Dashboard General",
+                    text = stringResource(R.string.dash_titulo),
                     color = TextoClaro,
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
                 )
                 Text(
-                    text = "Resumen de operaciones y ventas",
+                    text = stringResource(R.string.dash_subtitulo),
                     color = TextoSecundario,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
             if (ampliado) {
-                BotonCompacto("Añadir Juego", onAnadirJuego, icono = IconosMarlon.MasCirculo)
+                BotonCompacto(stringResource(R.string.dash_anadir_juego), onAnadirJuego, icono = IconosMarlon.MasCirculo)
             }
         }
         if (!ampliado) {
-            BotonCompacto("Añadir Juego", onAnadirJuego, icono = IconosMarlon.MasCirculo)
+            BotonCompacto(stringResource(R.string.dash_anadir_juego), onAnadirJuego, icono = IconosMarlon.MasCirculo)
         }
 
         if (ampliado) {
@@ -201,7 +210,7 @@ private fun TarjetaMetrica(
 @Composable
 private fun TarjetaVentasDia(modifier: Modifier, estado: EstadoDashboard) =
     TarjetaMetrica(
-        titulo = "Ventas del Día",
+        titulo = stringResource(R.string.dash_ventas_dia),
         valor = estado.ingresosDelDia.comoPesos(),
         icono = IconosMarlon.Dinero,
         colorIcono = Cian,
@@ -209,7 +218,7 @@ private fun TarjetaVentasDia(modifier: Modifier, estado: EstadoDashboard) =
         modifier = modifier
     ) {
         Text(
-            text = "Pedidos entregados hoy",
+            text = stringResource(R.string.dash_ventas_dia_pie),
             color = TextoSecundario,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.Normal)
         )
@@ -218,7 +227,7 @@ private fun TarjetaVentasDia(modifier: Modifier, estado: EstadoDashboard) =
 @Composable
 private fun TarjetaPedidosDia(modifier: Modifier, estado: EstadoDashboard) =
     TarjetaMetrica(
-        titulo = "Pedidos de Hoy",
+        titulo = stringResource(R.string.dash_pedidos_hoy),
         valor = estado.pedidosDelDia.toString(),
         icono = IconosMarlon.Carrito,
         colorIcono = Lila,
@@ -226,7 +235,7 @@ private fun TarjetaPedidosDia(modifier: Modifier, estado: EstadoDashboard) =
         modifier = modifier
     ) {
         Text(
-            text = "${estado.reservasActivas} reservas activas en total",
+            text = stringResource(R.string.dash_pedidos_hoy_pie, estado.reservasActivas),
             color = TextoSecundario,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.Normal)
         )
@@ -235,8 +244,11 @@ private fun TarjetaPedidosDia(modifier: Modifier, estado: EstadoDashboard) =
 @Composable
 private fun TarjetaStockCritico(modifier: Modifier, estado: EstadoDashboard) =
     TarjetaMetrica(
-        titulo = "Stock Crítico",
-        valor = "${estado.titulosStockCritico} ${if (estado.titulosStockCritico == 1) "Título" else "Títulos"}",
+        titulo = stringResource(R.string.dash_stock_critico),
+        valor = stringResource(
+            if (estado.titulosStockCritico == 1) R.string.dash_titulo_uno else R.string.dash_titulos_varios,
+            estado.titulosStockCritico
+        ),
         icono = IconosMarlon.Alerta,
         colorIcono = RojoAlerta,
         fondoIcono = RojoAlertaFondo,
@@ -245,8 +257,8 @@ private fun TarjetaStockCritico(modifier: Modifier, estado: EstadoDashboard) =
         BarraSegmentada(total = estado.totalTitulos.coerceAtLeast(1), llenos = estado.titulosStockCritico)
         Spacer(Modifier.height(8.dp))
         Text(
-            text = if (estado.titulosStockCritico > 0) "Requieren reposición inmediata"
-            else "Inventario en buen nivel",
+            text = if (estado.titulosStockCritico > 0) stringResource(R.string.dash_reposicion)
+            else stringResource(R.string.dash_inventario_ok),
             color = TextoSecundario,
             style = MaterialTheme.typography.labelMedium.copy(
                 fontSize = 11.sp,
@@ -280,12 +292,12 @@ private fun TarjetaRendimiento(modifier: Modifier, estado: EstadoDashboard) {
     TarjetaPanel(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Rendimiento de Ventas",
+                text = stringResource(R.string.dash_rendimiento),
                 color = TextoClaro,
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
                 modifier = Modifier.weight(1f)
             )
-            EtiquetaNeon("Últimos 7 días", TextoClaro, FondoCampo)
+            EtiquetaNeon(stringResource(R.string.dash_ultimos_7), TextoClaro, FondoCampo)
         }
         Spacer(Modifier.height(16.dp))
         GraficaBarras(estado.ventasSemana)
@@ -331,7 +343,7 @@ private fun TarjetaPedidos(modifier: Modifier, estado: EstadoDashboard) {
     TarjetaPanel(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Pedidos Recientes",
+                text = stringResource(R.string.dash_pedidos_recientes),
                 color = TextoClaro,
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
                 modifier = Modifier.weight(1f)
@@ -340,7 +352,7 @@ private fun TarjetaPedidos(modifier: Modifier, estado: EstadoDashboard) {
         Spacer(Modifier.height(14.dp))
         if (estado.pedidosRecientes.isEmpty()) {
             Text(
-                text = "Aún no hay pedidos registrados.",
+                text = stringResource(R.string.dash_sin_pedidos),
                 color = TextoSecundario,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(vertical = 8.dp)
@@ -355,9 +367,9 @@ private fun TarjetaPedidos(modifier: Modifier, estado: EstadoDashboard) {
 @Composable
 private fun FilaPedido(pedido: PedidoResumen) {
     val (colorEstado, fondoEstado, etiqueta) = when (pedido.estado) {
-        Reserva.ESTADO_ENTREGADO -> Triple(VerdeExito, VerdeExitoFondo, "Entregado")
-        Reserva.ESTADO_PREPARADO -> Triple(Cian, Cian.copy(alpha = 0.15f), "Preparado")
-        else -> Triple(Lila, VioletaIntenso.copy(alpha = 0.25f), "Por preparar")
+        Reserva.ESTADO_ENTREGADO -> Triple(VerdeExito, VerdeExitoFondo, stringResource(R.string.dash_estado_entregado))
+        Reserva.ESTADO_PREPARADO -> Triple(Cian, Cian.copy(alpha = 0.15f), stringResource(R.string.dash_estado_preparado))
+        else -> Triple(Lila, VioletaIntenso.copy(alpha = 0.25f), stringResource(R.string.dash_estado_por_preparar))
     }
     Row(
         modifier = Modifier

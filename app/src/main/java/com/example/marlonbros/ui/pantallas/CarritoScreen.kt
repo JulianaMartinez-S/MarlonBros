@@ -25,11 +25,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.EstadoTienda
 import com.example.marlonbros.datos.LineaPedido
 import com.example.marlonbros.datos.comoPesos
@@ -71,7 +73,7 @@ fun CarritoScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Tu Carrito",
+            text = stringResource(R.string.carrito_titulo),
             color = Cian,
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
         )
@@ -97,13 +99,13 @@ private fun CarritoVacio(onIrCatalogo: () -> Unit) {
         Icon(IconosMarlon.Carrito, null, tint = Cian, modifier = Modifier.size(56.dp))
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "Tu carrito está vacío",
+            text = stringResource(R.string.carrito_vacio),
             color = TextoClaro,
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(20.dp))
-        BotonCompacto("VER CATÁLOGO", onIrCatalogo)
+        BotonCompacto(stringResource(R.string.carrito_ver_catalogo), onIrCatalogo)
     }
 }
 
@@ -156,7 +158,7 @@ private fun LineaItem(
                     IconButton(onClick = { onQuitar(juego.id) }, modifier = Modifier.size(32.dp)) {
                         Icon(
                             IconosMarlon.Basura,
-                            contentDescription = "Quitar ${juego.nombre}",
+                            contentDescription = stringResource(R.string.carrito_quitar, juego.nombre),
                             tint = TextoSecundario,
                             modifier = Modifier.size(20.dp)
                         )
@@ -190,7 +192,7 @@ private fun SelectorCantidad(cantidad: Int, nombre: String, onCambio: (Int) -> U
             .border(1.dp, BordeTarjeta, forma),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BotonCantidad(IconosMarlon.Menos, "Quitar una unidad de $nombre") { onCambio(-1) }
+        BotonCantidad(IconosMarlon.Menos, stringResource(R.string.carrito_quitar_unidad, nombre)) { onCambio(-1) }
         Text(
             text = cantidad.toString(),
             color = TextoClaro,
@@ -198,7 +200,7 @@ private fun SelectorCantidad(cantidad: Int, nombre: String, onCambio: (Int) -> U
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.width(28.dp)
         )
-        BotonCantidad(IconosMarlon.Mas, "Agregar una unidad de $nombre") { onCambio(+1) }
+        BotonCantidad(IconosMarlon.Mas, stringResource(R.string.carrito_agregar_unidad, nombre)) { onCambio(+1) }
     }
 }
 
@@ -221,7 +223,7 @@ private fun ResumenPedido(modifier: Modifier, estado: EstadoTienda, onPagar: () 
     val unidades = estado.unidades
     TarjetaPanel(modifier, relleno = 20.dp) {
         Text(
-            text = "Resumen del Pedido",
+            text = stringResource(R.string.carrito_resumen),
             color = TextoClaro,
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
         )
@@ -229,20 +231,32 @@ private fun ResumenPedido(modifier: Modifier, estado: EstadoTienda, onPagar: () 
         HorizontalDivider(color = BordeTarjeta)
         Spacer(Modifier.height(12.dp))
         FilaResumen(
-            "Subtotal ($unidades ${if (unidades == 1) "artículo" else "artículos"})",
+            if (unidades == 1) {
+                stringResource(R.string.carrito_subtotal_uno, unidades)
+            } else {
+                stringResource(R.string.carrito_subtotal_varios, unidades)
+            },
             estado.subtotal.comoPesos(),
             TextoClaro
         )
         Spacer(Modifier.height(10.dp))
-        FilaResumen("Entrega digital", "Gratis", VerdeExito)
+        FilaResumen(
+            stringResource(R.string.carrito_entrega),
+            stringResource(R.string.carrito_gratis),
+            VerdeExito
+        )
         Spacer(Modifier.height(10.dp))
-        FilaResumen("Impuestos", "Se calculan al pagar", TextoSecundario)
+        FilaResumen(
+            stringResource(R.string.carrito_impuestos),
+            stringResource(R.string.carrito_impuestos_valor),
+            TextoSecundario
+        )
         Spacer(Modifier.height(12.dp))
         HorizontalDivider(color = BordeTarjeta)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Total",
+                text = stringResource(R.string.carrito_total),
                 color = TextoClaro,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier.weight(1f)
@@ -254,7 +268,7 @@ private fun ResumenPedido(modifier: Modifier, estado: EstadoTienda, onPagar: () 
             )
         }
         Spacer(Modifier.height(20.dp))
-        BotonDegradado(texto = "Proceder al pago", onClick = onPagar, icono = IconosMarlon.FlechaAdelante)
+        BotonDegradado(texto = stringResource(R.string.carrito_proceder), onClick = onPagar, icono = IconosMarlon.FlechaAdelante)
     }
 }
 

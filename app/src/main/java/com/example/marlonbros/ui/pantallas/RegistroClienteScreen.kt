@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.AuthViewModel
 import com.example.marlonbros.ui.componentes.BotonDegradado
 import com.example.marlonbros.ui.componentes.CampoNeon
@@ -113,7 +115,7 @@ fun RegistroClienteScreen(
                 EncabezadoMarca(
                     tamanoLogo = 84.dp,
                     separacion = 18.dp,
-                    subtitulo = "Crea tu cuenta para acceder a hardware premium",
+                    subtitulo = stringResource(R.string.reg_cliente_subtitulo),
                     estiloSubtitulo = MaterialTheme.typography.bodyLarge,
                     brilloLogo = true,
                     logoCircular = true,
@@ -122,13 +124,13 @@ fun RegistroClienteScreen(
                 Spacer(Modifier.height(32.dp))
 
                 CampoNeon(
-                    etiqueta = "NOMBRE COMPLETO",
+                    etiqueta = stringResource(R.string.reg_nombre_completo_mayus),
                     valor = nombre,
                     onValorChange = {
                         nombre = it
                         if (estado.error != null) authViewModel.limpiarMensajes()
                     },
-                    marcador = "Ingresa tu nombre",
+                    marcador = stringResource(R.string.reg_nombre_marcador),
                     icono = IconosMarlon.Persona,
                     colores = ColoresCampo.Claro,
                     keyboardOptions = KeyboardOptions(
@@ -138,13 +140,13 @@ fun RegistroClienteScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 CampoNeon(
-                    etiqueta = "CORREO ELECTRÓNICO",
+                    etiqueta = stringResource(R.string.sesion_correo),
                     valor = correo,
                     onValorChange = {
                         correo = it
                         if (estado.error != null) authViewModel.limpiarMensajes()
                     },
-                    marcador = "ejemplo@correo.com",
+                    marcador = stringResource(R.string.reg_correo_marcador),
                     icono = IconosMarlon.Correo,
                     colores = ColoresCampo.Claro,
                     keyboardOptions = KeyboardOptions(
@@ -154,7 +156,7 @@ fun RegistroClienteScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 CampoNeon(
-                    etiqueta = "CONTRASEÑA",
+                    etiqueta = stringResource(R.string.sesion_contrasena),
                     valor = contrasena,
                     onValorChange = {
                         contrasena = it
@@ -176,7 +178,7 @@ fun RegistroClienteScreen(
                         IconButton(onClick = { mostrarContrasena = !mostrarContrasena }) {
                             Icon(
                                 imageVector = if (mostrarContrasena) IconosMarlon.Ojo else IconosMarlon.OjoTachado,
-                                contentDescription = if (mostrarContrasena) "Ocultar contraseña" else "Mostrar contraseña",
+                                contentDescription = if (mostrarContrasena) stringResource(R.string.ocultar_contrasena) else stringResource(R.string.mostrar_contrasena),
                                 tint = IconoCampoClaro,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -185,7 +187,7 @@ fun RegistroClienteScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 CampoNeon(
-                    etiqueta = "CONFIRMAR CONTRASEÑA",
+                    etiqueta = stringResource(R.string.reg_confirmar_contrasena),
                     valor = confirmar,
                     onValorChange = {
                         confirmar = it
@@ -221,7 +223,7 @@ fun RegistroClienteScreen(
                     )
                 } else {
                     BotonDegradado(
-                        texto = "CREAR CUENTA",
+                        texto = stringResource(R.string.reg_crear_cuenta),
                         onClick = {
                             authViewModel.registrarCliente(
                                 nombre = nombre,
@@ -244,9 +246,9 @@ fun RegistroClienteScreen(
                 ) {
                     Text(
                         text = buildAnnotatedString {
-                            append("¿Ya tienes una cuenta? ")
+                            append(stringResource(R.string.reg_ya_tienes_cuenta))
                             withStyle(SpanStyle(color = Cian, fontWeight = FontWeight.Bold)) {
-                                append("Inicia Sesión")
+                                append(stringResource(R.string.reg_inicia_sesion))
                             }
                         },
                         color = TextoClaro,

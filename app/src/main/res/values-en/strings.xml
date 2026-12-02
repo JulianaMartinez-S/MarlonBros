@@ -1,0 +1,225 @@
+<resources>
+    <string name="app_name">Marlon Bros</string>
+
+    <!-- Language -->
+    <string name="idioma_espanol">Español</string>
+    <string name="idioma_ingles">English</string>
+
+    <!-- Home -->
+    <string name="inicio_soy_empleado">I\'m an Employee</string>
+    <string name="inicio_soy_cliente">I\'m a Customer</string>
+
+    <!-- Brand header -->
+    <string name="logo_desc">Marlon Bros logo</string>
+    <string name="abrir_menu">Open menu</string>
+
+    <!-- Sign in -->
+    <string name="sesion_iniciar">Sign In</string>
+    <string name="sesion_registrarse">Sign Up</string>
+    <string name="sesion_correo">EMAIL</string>
+    <string name="sesion_contrasena">PASSWORD</string>
+    <string name="sesion_olvido">Forgot your password?</string>
+    <string name="sesion_conectar">CONNECT</string>
+    <string name="sesion_subtitulo_empleado">PRECISION IN MOTION</string>
+    <string name="sesion_subtitulo_cliente">CUSTOMER</string>
+
+    <!-- Customer sign up -->
+    <string name="reg_cliente_subtitulo">Create your account to access premium hardware</string>
+    <string name="reg_nombre_completo_mayus">FULL NAME</string>
+    <string name="reg_nombre_marcador">Enter your name</string>
+    <string name="reg_correo_marcador">example@email.com</string>
+    <string name="reg_confirmar_contrasena">CONFIRM PASSWORD</string>
+    <string name="reg_crear_cuenta">CREATE ACCOUNT</string>
+    <string name="reg_ya_tienes_cuenta">Already have an account? </string>
+    <string name="reg_inicia_sesion">Sign In</string>
+    <string name="mostrar_contrasena">Show password</string>
+    <string name="ocultar_contrasena">Hide password</string>
+
+    <!-- Employee sign up -->
+    <string name="reg_emp_subtitulo">Internal Registration Portal</string>
+    <string name="reg_emp_nombre">Full Name</string>
+    <string name="reg_emp_nombre_marcador">E.g. John Doe</string>
+    <string name="reg_emp_id">Employee ID / Code</string>
+    <string name="reg_emp_id_marcador">MB-XXXXX</string>
+    <string name="reg_emp_correo">Corporate Email</string>
+    <string name="reg_emp_correo_marcador">employee@marlonbros.com</string>
+    <string name="reg_emp_contrasena">Password</string>
+    <string name="reg_emp_departamento">Department</string>
+    <string name="reg_emp_departamento_marcador">Select a department</string>
+    <string name="reg_emp_registrar">Register Employee</string>
+    <string name="reg_emp_ya_tienes">Already have an account? Sign In</string>
+
+    <!-- Reset password -->
+    <string name="recuperar_subtitulo">RESET PASSWORD</string>
+    <string name="recuperar_instruccion">Enter the email associated with your account and we\'ll send you a link to reset your password.</string>
+    <string name="recuperar_enviar">SEND LINK</string>
+    <string name="recuperar_volver">Back to Sign In</string>
+
+    <!-- Customer navigation -->
+    <string name="nav_catalogo">Catalog</string>
+    <string name="nav_ofertas">Deals</string>
+    <string name="nav_carrito">Cart</string>
+    <string name="nav_cuenta">Account</string>
+    <string name="nav_mi_carrito">My cart</string>
+    <string name="nav_cerrar_sesion">Log out</string>
+    <string name="nav_ver_carrito">View cart</string>
+
+    <!-- Employee navigation -->
+    <string name="nav_tareas">Tasks</string>
+    <string name="nav_inventario">Inventory</string>
+    <string name="nav_descuentos">Discounts</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_tareas_bodega">Warehouse tasks</string>
+    <string name="nav_notificaciones">Notifications</string>
+
+    <!-- Catalog -->
+    <string name="orden_relevancia">Relevance</string>
+    <string name="orden_precio_asc">Price: low to high</string>
+    <string name="orden_precio_desc">Price: high to low</string>
+    <string name="cat_todos">All</string>
+    <string name="cat_cargando">Loading catalog…</string>
+    <string name="cat_vacio">There are no products in the catalog yet.</string>
+    <string name="cat_cargar_ejemplo">LOAD SAMPLE PRODUCTS</string>
+    <string name="cat_gran_lanzamiento">BIG RELEASE</string>
+    <string name="cat_disponible_en">Available on %1$s for %2$s. Reserve it now at Marlon Bros.</string>
+    <string name="cat_reservar_ahora">RESERVE NOW</string>
+    <string name="cat_top_ventas">TOP SELLERS</string>
+    <string name="cat_juegos_rpg">RPG Games</string>
+    <string name="cat_ver_coleccion">View Collection ›</string>
+    <string name="cat_indies">Featured Indies</string>
+    <string name="cat_indies_desc">Discover hidden gems and new adventures.</string>
+    <string name="cat_cargar_mas">Load More Games</string>
+    <string name="cat_agotado">OUT OF STOCK</string>
+    <string name="cat_anadir_carrito">Add %1$s to cart</string>
+
+    <!-- Cart -->
+    <string name="carrito_titulo">Your Cart</string>
+    <string name="carrito_vacio">Your cart is empty</string>
+    <string name="carrito_ver_catalogo">VIEW CATALOG</string>
+    <string name="carrito_quitar">Remove %1$s</string>
+    <string name="carrito_quitar_unidad">Remove one unit of %1$s</string>
+    <string name="carrito_agregar_unidad">Add one unit of %1$s</string>
+    <string name="carrito_resumen">Order Summary</string>
+    <string name="carrito_subtotal_uno">Subtotal (%1$d item)</string>
+    <string name="carrito_subtotal_varios">Subtotal (%1$d items)</string>
+    <string name="carrito_entrega">Digital delivery</string>
+    <string name="carrito_gratis">Free</string>
+    <string name="carrito_impuestos">Taxes</string>
+    <string name="carrito_impuestos_valor">Calculated at checkout</string>
+    <string name="carrito_total">Total</string>
+    <string name="carrito_proceder">Proceed to payment</string>
+
+    <!-- Reservation (dialogs) -->
+    <string name="reserva_exitosa_titulo">Reservation successful</string>
+    <string name="reserva_exitosa_texto">Reservation successful, you can pay at the store.</string>
+    <string name="reserva_error_titulo">Could not reserve</string>
+    <string name="comun_entendido">Got it</string>
+    <string name="comun_cancelar">Cancel</string>
+    <string name="comun_error_titulo">An error occurred</string>
+
+    <!-- Deals -->
+    <string name="ofertas_titulo">Deals</string>
+    <string name="ofertas_en_oferta">%1$d ON SALE</string>
+    <string name="ofertas_cargando">Loading deals…</string>
+    <string name="ofertas_vacio">There are no products on sale right now. Come back soon!</string>
+    <string name="ofertas_etiqueta">SALE</string>
+
+    <!-- Profile -->
+    <string name="perfil_cliente">Customer</string>
+    <string name="perfil_rol_cliente">CUSTOMER</string>
+    <string name="perfil_mis_reservas">My reservations</string>
+    <string name="perfil_sin_reservas">You have no active reservations.</string>
+    <string name="perfil_historial">Order history</string>
+    <string name="perfil_sin_historial">You have no delivered orders yet.</string>
+    <string name="perfil_item_uno">%1$d item · %2$s</string>
+    <string name="perfil_item_varios">%1$d items · %2$s</string>
+    <string name="perfil_fecha_pendiente">Date pending</string>
+    <string name="estado_por_preparar">To prepare</string>
+    <string name="estado_listo_recoger">Ready for pickup</string>
+    <string name="estado_entregado">Delivered</string>
+
+    <!-- Inventory -->
+    <string name="inv_titulo">Inventory</string>
+    <string name="inv_productos">%1$d PRODUCTS</string>
+    <string name="inv_anadir">ADD PRODUCT</string>
+    <string name="inv_vacio">There are no products in the inventory. Add the first one.</string>
+    <string name="inv_sin_nombre">(No name)</string>
+    <string name="inv_stock">Stock: %1$d</string>
+    <string name="inv_editar">Edit %1$s</string>
+    <string name="inv_eliminar">Delete %1$s</string>
+    <string name="inv_eliminar_titulo">Delete product</string>
+    <string name="inv_eliminar_texto">Are you sure you want to delete \"%1$s\"? This action cannot be undone.</string>
+    <string name="inv_eliminar_boton">Delete</string>
+    <string name="inv_editar_producto">Edit product</string>
+    <string name="inv_nuevo_producto">New product</string>
+    <string name="inv_codigo">Code</string>
+    <string name="inv_codigo_marcador">E.g. MB-0009</string>
+    <string name="inv_nombre">Name</string>
+    <string name="inv_nombre_marcador">Game name</string>
+    <string name="inv_plataforma">Platform</string>
+    <string name="inv_plataforma_marcador">Select a platform</string>
+    <string name="inv_categoria">Category</string>
+    <string name="inv_categoria_marcador">Select a category</string>
+    <string name="inv_precio">Price (COP)</string>
+    <string name="inv_precio_marcador">E.g. 240000</string>
+    <string name="inv_stock_label">Stock</string>
+    <string name="inv_stock_marcador">Available units</string>
+    <string name="inv_imagen_url">Image URL (optional)</string>
+    <string name="inv_imagen_url_marcador">https://res.cloudinary.com/…</string>
+    <string name="inv_guardar">SAVE</string>
+    <string name="inv_crear">CREATE</string>
+    <string name="inv_form_incompleto">Complete all fields (valid price and stock) to continue.</string>
+
+    <!-- Discounts -->
+    <string name="desc_titulo">Discounts</string>
+    <string name="desc_activos">%1$d ACTIVE</string>
+    <string name="desc_vacio">There are no products to apply discounts to.</string>
+    <string name="desc_porcentaje">Discount percentage</string>
+    <string name="desc_porcentaje_marcador">Select a percentage</string>
+    <string name="desc_activo">Active</string>
+    <string name="desc_inactivo">Inactive</string>
+
+    <!-- Tasks -->
+    <string name="tareas_buscar">Search by customer, product or code…</string>
+    <string name="tareas_titulo">Orders to handle</string>
+    <string name="tareas_contador">%1$d TASKS</string>
+    <string name="tareas_cargando">Loading orders…</string>
+    <string name="tareas_vacio">No orders pending preparation or delivery.</string>
+    <string name="tareas_preparar">Prepare order</string>
+    <string name="tareas_entregar">Deliver order</string>
+    <string name="tareas_por_preparar">To prepare</string>
+    <string name="tareas_preparado">Prepared · ready to deliver</string>
+    <string name="tareas_cliente">Customer</string>
+    <string name="tareas_resumen_uno">%1$s · %2$d item · %3$s</string>
+    <string name="tareas_resumen_varios">%1$s · %2$d items · %3$s</string>
+    <string name="tareas_item">• %1$d× %2$s (%3$s)</string>
+    <string name="tareas_marcar_preparado">MARK AS PREPARED</string>
+    <string name="tareas_marcar_entregado">MARK AS DELIVERED</string>
+
+    <!-- Dashboard -->
+    <string name="dash_titulo">General Dashboard</string>
+    <string name="dash_subtitulo">Operations and sales summary</string>
+    <string name="dash_anadir_juego">Add Game</string>
+    <string name="dash_ventas_dia">Today\'s Sales</string>
+    <string name="dash_ventas_dia_pie">Orders delivered today</string>
+    <string name="dash_pedidos_hoy">Today\'s Orders</string>
+    <string name="dash_pedidos_hoy_pie">%1$d active reservations in total</string>
+    <string name="dash_stock_critico">Critical Stock</string>
+    <string name="dash_titulo_uno">%1$d Title</string>
+    <string name="dash_titulos_varios">%1$d Titles</string>
+    <string name="dash_reposicion">Require immediate restocking</string>
+    <string name="dash_inventario_ok">Inventory at a good level</string>
+    <string name="dash_rendimiento">Sales Performance</string>
+    <string name="dash_ultimos_7">Last 7 days</string>
+    <string name="dash_pedidos_recientes">Recent Orders</string>
+    <string name="dash_sin_pedidos">No orders registered yet.</string>
+    <string name="dash_estado_entregado">Delivered</string>
+    <string name="dash_estado_preparado">Prepared</string>
+    <string name="dash_estado_por_preparar">To prepare</string>
+
+    <!-- Departments -->
+    <string name="depto_ventas">Sales</string>
+    <string name="depto_caja">Cashier</string>
+    <string name="depto_bodega">Warehouse</string>
+    <string name="depto_administracion">Administration</string>
+</resources>

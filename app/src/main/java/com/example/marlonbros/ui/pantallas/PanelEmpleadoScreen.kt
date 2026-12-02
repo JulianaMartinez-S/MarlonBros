@@ -29,11 +29,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.InventarioViewModel
 import com.example.marlonbros.datos.Reserva
 import com.example.marlonbros.datos.TareasViewModel
@@ -82,15 +84,22 @@ fun PanelEmpleadoScreen(
     val estadoInventario by inventarioVM.estado.collectAsState()
     val estadoTareas by tareasVM.estado.collectAsState()
 
-    val destinos = remember {
+    val etTareas = stringResource(R.string.nav_tareas)
+    val etInventario = stringResource(R.string.nav_inventario)
+    val etDescuentos = stringResource(R.string.nav_descuentos)
+    val etDashboard = stringResource(R.string.nav_dashboard)
+    val destinos = remember(etTareas, etInventario, etDescuentos, etDashboard) {
         listOf(
-            DestinoNav("Tareas", IconosMarlon.ListaAlt),
-            DestinoNav("Inventario", IconosMarlon.Inventario),
-            DestinoNav("Descuentos", IconosMarlon.Etiqueta),
-            DestinoNav("Dashboard", IconosMarlon.Tablero)
+            DestinoNav(etTareas, IconosMarlon.ListaAlt),
+            DestinoNav(etInventario, IconosMarlon.Inventario),
+            DestinoNav(etDescuentos, IconosMarlon.Etiqueta),
+            DestinoNav(etDashboard, IconosMarlon.Tablero)
         )
     }
     val pendientes = estadoTareas.pendientes
+
+    val etCerrarSesion = stringResource(R.string.nav_cerrar_sesion)
+    val etNotificaciones = stringResource(R.string.nav_notificaciones)
 
     MarcoPanel(
         destinos = destinos,
@@ -100,12 +109,12 @@ fun PanelEmpleadoScreen(
             if (seleccion == TAB_DASHBOARD_NAV) onIrDashboard() else tab = seleccion
         },
         itemsMenu = listOf(
-            ItemMenu("Tareas", IconosMarlon.ListaAlt) { tab = TAB_TAREAS },
-            ItemMenu("Dashboard", IconosMarlon.Tablero, onIrDashboard),
-            ItemMenu("Cerrar sesión", IconosMarlon.Salir, onCerrarSesion)
+            ItemMenu(etTareas, IconosMarlon.ListaAlt) { tab = TAB_TAREAS },
+            ItemMenu(etDashboard, IconosMarlon.Tablero, onIrDashboard),
+            ItemMenu(etCerrarSesion, IconosMarlon.Salir, onCerrarSesion)
         ),
         accionSuperior = {
-            IconoConInsignia(IconosMarlon.Campana, "Notificaciones", pendientes.size) {}
+            IconoConInsignia(IconosMarlon.Campana, etNotificaciones, pendientes.size) {}
         }
     ) { ampliado ->
         when (tab) {
@@ -157,7 +166,7 @@ private fun TareasContenido(
         CampoBusqueda(
             valor = busqueda,
             onValorChange = onBusqueda,
-            marcador = "Buscar por cliente, producto o código…"
+            marcador = stringResource(R.string.tareas_buscar)
         )
         TarjetaTareas(
             modifier = Modifier.fillMaxWidth(),
@@ -184,13 +193,13 @@ private fun TarjetaTareas(
             Icon(IconosMarlon.ListaAlt, null, tint = Lila, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))
             Text(
-                text = "Pedidos por atender",
+                text = stringResource(R.string.tareas_titulo),
                 color = TextoClaro,
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
                 modifier = Modifier.weight(1f)
             )
             EtiquetaNeon(
-                texto = "${reservas.size} TAREAS",
+                texto = stringResource(R.string.tareas_contador, reservas.size),
                 colorTexto = TextoClaro,
                 colorFondo = BordeTarjeta
             )
@@ -198,7 +207,7 @@ private fun TarjetaTareas(
         Spacer(Modifier.height(14.dp))
         when {
             cargando -> Text(
-                text = "Cargando pedidos…",
+                text = stringResource(R.string.tareas_cargando),
                 color = TextoSecundario,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(vertical = 12.dp)
@@ -210,7 +219,7 @@ private fun TarjetaTareas(
                 modifier = Modifier.padding(vertical = 12.dp)
             )
             reservas.isEmpty() -> Text(
-                text = "No hay pedidos pendientes por preparar o entregar.",
+                text = stringResource(R.string.tareas_vacio),
                 color = TextoSecundario,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(vertical = 12.dp)
@@ -231,8 +240,8 @@ private fun FilaTarea(
     // Preparar (PENDIENTE_PAGO) usa acento violeta; entregar (PREPARADO) usa acento cian.
     val porPreparar = reserva.estado == Reserva.ESTADO_PENDIENTE
     val acento = if (porPreparar) Lila else Cian
-    val accion = if (porPreparar) "Preparar pedido" else "Entregar pedido"
-    val detalleEstado = if (porPreparar) "Por preparar" else "Preparado · listo para entregar"
+    val accion = if (porPreparar) stringResource(R.string.tareas_preparar) else stringResource(R.string.tareas_entregar)
+    val detalleEstado = if (porPreparar) stringResource(R.string.tareas_por_preparar) else stringResource(R.string.tareas_preparado)
 
     Column(
         modifier = Modifier
@@ -267,9 +276,12 @@ private fun FilaTarea(
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
                 )
                 Text(
-                    text = "${reserva.nombreCliente.ifBlank { "Cliente" }} · " +
-                            "${reserva.unidades} ${if (reserva.unidades == 1) "artículo" else "artículos"} · " +
-                            reserva.total.comoPesos(),
+                    text = stringResource(
+                        if (reserva.unidades == 1) R.string.tareas_resumen_uno else R.string.tareas_resumen_varios,
+                        reserva.nombreCliente.ifBlank { stringResource(R.string.tareas_cliente) },
+                        reserva.unidades,
+                        reserva.total.comoPesos()
+                    ),
                     color = TextoSecundario,
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp)
                 )
@@ -284,7 +296,7 @@ private fun FilaTarea(
         // Listado breve de los productos del pedido.
         reserva.items.forEach { item ->
             Text(
-                text = "• ${item.cantidad}× ${item.nombre} (${item.plataforma})",
+                text = stringResource(R.string.tareas_item, item.cantidad, item.nombre, item.plataforma),
                 color = TextoClaro.copy(alpha = 0.85f),
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
                 modifier = Modifier.padding(start = 52.dp)
@@ -292,7 +304,7 @@ private fun FilaTarea(
         }
 
         BotonCompacto(
-            texto = if (porPreparar) "MARCAR COMO PREPARADO" else "MARCAR COMO ENTREGADO",
+            texto = if (porPreparar) stringResource(R.string.tareas_marcar_preparado) else stringResource(R.string.tareas_marcar_entregado),
             onClick = { if (porPreparar) onPreparar(reserva.id) else onEntregar(reserva.id) },
             icono = IconosMarlon.CheckCirculo,
             modifier = Modifier.fillMaxWidth()

@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.AuthViewModel
 import com.example.marlonbros.ui.componentes.BotonDegradado
 import com.example.marlonbros.ui.componentes.CampoNeon
@@ -102,7 +104,7 @@ fun RegistroEmpleadoScreen(
                 EncabezadoMarca(
                     tamanoLogo = 100.dp,
                     separacion = 20.dp,
-                    subtitulo = "Portal de Registro Interno",
+                    subtitulo = stringResource(R.string.reg_emp_subtitulo),
                     estiloSubtitulo = MaterialTheme.typography.bodyLarge,
                     brilloLogo = true,
                     logoCircular = true
@@ -110,13 +112,13 @@ fun RegistroEmpleadoScreen(
                 Spacer(Modifier.height(32.dp))
 
                 CampoNeon(
-                    etiqueta = "Nombre Completo",
+                    etiqueta = stringResource(R.string.reg_emp_nombre),
                     valor = nombre,
                     onValorChange = {
                         nombre = it
                         if (estado.error != null) authViewModel.limpiarMensajes()
                     },
-                    marcador = "Ej. Juan Pérez",
+                    marcador = stringResource(R.string.reg_emp_nombre_marcador),
                     iconoEtiqueta = IconosMarlon.Persona,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
@@ -125,13 +127,13 @@ fun RegistroEmpleadoScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 CampoNeon(
-                    etiqueta = "ID / Código de Empleado",
+                    etiqueta = stringResource(R.string.reg_emp_id),
                     valor = codigo,
                     onValorChange = {
                         codigo = it
                         if (estado.error != null) authViewModel.limpiarMensajes()
                     },
-                    marcador = "MB-XXXXX",
+                    marcador = stringResource(R.string.reg_emp_id_marcador),
                     iconoEtiqueta = IconosMarlon.Gafete,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Characters,
@@ -140,13 +142,13 @@ fun RegistroEmpleadoScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 CampoNeon(
-                    etiqueta = "Correo Corporativo",
+                    etiqueta = stringResource(R.string.reg_emp_correo),
                     valor = correo,
                     onValorChange = {
                         correo = it
                         if (estado.error != null) authViewModel.limpiarMensajes()
                     },
-                    marcador = "empleado@marlonbros.com",
+                    marcador = stringResource(R.string.reg_emp_correo_marcador),
                     iconoEtiqueta = IconosMarlon.Correo,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
@@ -155,7 +157,7 @@ fun RegistroEmpleadoScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 CampoNeon(
-                    etiqueta = "Contraseña",
+                    etiqueta = stringResource(R.string.reg_emp_contrasena),
                     valor = contrasena,
                     onValorChange = {
                         contrasena = it
@@ -171,14 +173,14 @@ fun RegistroEmpleadoScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 SelectorNeon(
-                    etiqueta = "Departamento",
+                    etiqueta = stringResource(R.string.reg_emp_departamento),
                     opciones = DepartamentosEjemplo,
                     seleccion = departamento,
                     onSeleccion = {
                         departamento = it
                         if (estado.error != null) authViewModel.limpiarMensajes()
                     },
-                    marcador = "Seleccione un departamento",
+                    marcador = stringResource(R.string.reg_emp_departamento_marcador),
                     iconoEtiqueta = IconosMarlon.Edificio
                 )
 
@@ -202,7 +204,7 @@ fun RegistroEmpleadoScreen(
                     )
                 } else {
                     BotonDegradado(
-                        texto = "Registrar Empleado",
+                        texto = stringResource(R.string.reg_emp_registrar),
                         onClick = {
                             authViewModel.registrarEmpleado(
                                 nombre = nombre,
@@ -224,7 +226,7 @@ fun RegistroEmpleadoScreen(
                     enabled = !estado.cargando
                 ) {
                     Text(
-                        text = "¿Ya tienes cuenta? Iniciar Sesión",
+                        text = stringResource(R.string.reg_emp_ya_tienes),
                         color = Cian,
                         style = MaterialTheme.typography.labelMedium
                     )

@@ -8,10 +8,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.PerfilViewModel
 import com.example.marlonbros.datos.TiendaViewModel
 import com.example.marlonbros.datos.Usuario
@@ -58,26 +59,24 @@ fun PanelClienteScreen(
     var orden by rememberSaveable { mutableIntStateOf(0) }
     var visibles by rememberSaveable { mutableIntStateOf(JUEGOS_POR_PAGINA) }
 
-    val destinos = remember {
-        listOf(
-            DestinoNav("Catálogo", IconosMarlon.Gamepad),
-            DestinoNav("Ofertas", IconosMarlon.Etiqueta),
-            DestinoNav("Carrito", IconosMarlon.Carrito),
-            DestinoNav("Cuenta", IconosMarlon.Persona)
-        )
-    }
+    val destinos = listOf(
+        DestinoNav(stringResource(R.string.nav_catalogo), IconosMarlon.Gamepad),
+        DestinoNav(stringResource(R.string.nav_ofertas), IconosMarlon.Etiqueta),
+        DestinoNav(stringResource(R.string.nav_carrito), IconosMarlon.Carrito),
+        DestinoNav(stringResource(R.string.nav_cuenta), IconosMarlon.Persona)
+    )
 
     MarcoPanel(
         destinos = destinos,
         seleccionado = tab,
         onSeleccionar = { tab = it },
         itemsMenu = listOf(
-            ItemMenu("Catálogo", IconosMarlon.Gamepad) { tab = TAB_CATALOGO },
-            ItemMenu("Mi carrito", IconosMarlon.Carrito) { tab = TAB_CARRITO },
-            ItemMenu("Cerrar sesión", IconosMarlon.Salir, onCerrarSesion)
+            ItemMenu(stringResource(R.string.nav_catalogo), IconosMarlon.Gamepad) { tab = TAB_CATALOGO },
+            ItemMenu(stringResource(R.string.nav_mi_carrito), IconosMarlon.Carrito) { tab = TAB_CARRITO },
+            ItemMenu(stringResource(R.string.nav_cerrar_sesion), IconosMarlon.Salir, onCerrarSesion)
         ),
         accionSuperior = {
-            IconoConInsignia(IconosMarlon.Carrito, "Ver carrito", estado.unidades) {
+            IconoConInsignia(IconosMarlon.Carrito, stringResource(R.string.nav_ver_carrito), estado.unidades) {
                 tab = TAB_CARRITO
             }
         }
@@ -130,10 +129,10 @@ fun PanelClienteScreen(
                 tab = TAB_CATALOGO
             },
             containerColor = FondoTarjeta,
-            title = { Text("Reserva exitosa", color = VerdeExito) },
+            title = { Text(stringResource(R.string.reserva_exitosa_titulo), color = VerdeExito) },
             text = {
                 Text(
-                    "Reserva exitosa, puede pasar a pagar al establecimiento.",
+                    stringResource(R.string.reserva_exitosa_texto),
                     color = TextoSecundario
                 )
             },
@@ -141,18 +140,18 @@ fun PanelClienteScreen(
                 TextButton(onClick = {
                     tienda.limpiarReserva()
                     tab = TAB_CATALOGO
-                }) { Text("Entendido", color = Cian) }
+                }) { Text(stringResource(R.string.comun_entendido), color = Cian) }
             }
         )
     } else if (reserva.error != null) {
         AlertDialog(
             onDismissRequest = { tienda.limpiarReserva() },
             containerColor = FondoTarjeta,
-            title = { Text("No se pudo reservar", color = TextoClaro) },
+            title = { Text(stringResource(R.string.reserva_error_titulo), color = TextoClaro) },
             text = { Text(reserva.error, color = TextoSecundario) },
             confirmButton = {
                 TextButton(onClick = { tienda.limpiarReserva() }) {
-                    Text("Entendido", color = Cian)
+                    Text(stringResource(R.string.comun_entendido), color = Cian)
                 }
             }
         )

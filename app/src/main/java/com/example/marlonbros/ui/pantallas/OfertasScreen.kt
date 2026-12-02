@@ -30,12 +30,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.Producto
 import com.example.marlonbros.datos.comoPesos
 import com.example.marlonbros.ui.componentes.EtiquetaNeon
@@ -71,13 +73,13 @@ fun OfertasContenido(
                 Icon(IconosMarlon.Etiqueta, null, tint = RojoAlerta, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = "Ofertas",
+                    text = stringResource(R.string.ofertas_titulo),
                     color = Cian,
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                     modifier = Modifier.weight(1f)
                 )
                 EtiquetaNeon(
-                    texto = "${ofertas.size} EN OFERTA",
+                    texto = stringResource(R.string.ofertas_en_oferta, ofertas.size),
                     colorTexto = if (ofertas.isNotEmpty()) RojoAlerta else TextoClaro,
                     colorFondo = BordeTarjeta
                 )
@@ -86,13 +88,13 @@ fun OfertasContenido(
 
         when {
             cargando -> item(span = { GridItemSpan(maxLineSpan) }) {
-                MensajeOferta("Cargando ofertas…")
+                MensajeOferta(stringResource(R.string.ofertas_cargando))
             }
             error != null -> item(span = { GridItemSpan(maxLineSpan) }) {
                 MensajeOferta(error, RojoAlerta)
             }
             ofertas.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) {
-                MensajeOferta("Por ahora no hay productos en oferta. ¡Vuelve pronto!")
+                MensajeOferta(stringResource(R.string.ofertas_vacio))
             }
             else -> items(ofertas, key = { it.id }) { producto ->
                 TarjetaOferta(producto, onAgregar)
@@ -128,14 +130,14 @@ private fun TarjetaOferta(juego: Producto, onAgregar: (Producto) -> Unit) {
             )
             if (agotado) {
                 EtiquetaNeon(
-                    texto = "AGOTADO",
+                    texto = stringResource(R.string.cat_agotado),
                     colorTexto = RojoAlerta,
                     colorFondo = RojoAlertaFondo,
                     modifier = Modifier.padding(8.dp)
                 )
             } else {
                 EtiquetaNeon(
-                    texto = juego.etiqueta ?: "OFERTA",
+                    texto = juego.etiqueta ?: stringResource(R.string.ofertas_etiqueta),
                     colorTexto = RojoAlerta,
                     colorFondo = RojoAlertaFondo,
                     modifier = Modifier.padding(8.dp)
@@ -192,7 +194,7 @@ private fun TarjetaOferta(juego: Producto, onAgregar: (Producto) -> Unit) {
                 ) {
                     Icon(
                         IconosMarlon.Carrito,
-                        contentDescription = "Añadir ${juego.nombre} al carrito",
+                        contentDescription = stringResource(R.string.cat_anadir_carrito, juego.nombre),
                         tint = if (agotado) TextoSecundario else Cian,
                         modifier = Modifier.size(20.dp)
                     )

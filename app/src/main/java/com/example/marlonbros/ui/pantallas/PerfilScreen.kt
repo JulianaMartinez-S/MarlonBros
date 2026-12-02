@@ -24,9 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.EstadoPerfil
 import com.example.marlonbros.datos.Reserva
 import com.example.marlonbros.datos.Usuario
@@ -43,7 +45,6 @@ import com.example.marlonbros.ui.theme.TextoClaro
 import com.example.marlonbros.ui.theme.TextoSecundario
 import com.example.marlonbros.ui.theme.VerdeExito
 import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 
 private val FORMATO_FECHA =
@@ -70,7 +71,7 @@ fun PerfilContenido(
             ) { CircularProgressIndicator(color = Cian) }
 
             estado.error != null -> SeccionReservas(
-                titulo = "Mis reservas",
+                titulo = stringResource(R.string.perfil_mis_reservas),
                 icono = IconosMarlon.Carrito,
                 acento = Cian,
                 vacio = estado.error,
@@ -79,17 +80,17 @@ fun PerfilContenido(
 
             else -> {
                 SeccionReservas(
-                    titulo = "Mis reservas",
+                    titulo = stringResource(R.string.perfil_mis_reservas),
                     icono = IconosMarlon.Carrito,
                     acento = Cian,
-                    vacio = "No tienes reservas activas.",
+                    vacio = stringResource(R.string.perfil_sin_reservas),
                     reservas = estado.activas
                 )
                 SeccionReservas(
-                    titulo = "Historial de pedidos",
+                    titulo = stringResource(R.string.perfil_historial),
                     icono = IconosMarlon.ListaAlt,
                     acento = Lila,
-                    vacio = "Aún no tienes pedidos entregados.",
+                    vacio = stringResource(R.string.perfil_sin_historial),
                     reservas = estado.historial,
                     historial = true
                 )
@@ -110,8 +111,9 @@ private fun CabeceraPerfil(usuario: Usuario?) {
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
+                val nombreCliente = stringResource(R.string.perfil_cliente)
                 Text(
-                    text = usuario?.nombre?.ifBlank { "Cliente" } ?: "Cliente",
+                    text = usuario?.nombre?.ifBlank { nombreCliente } ?: nombreCliente,
                     color = TextoClaro,
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 22.sp,
@@ -128,7 +130,7 @@ private fun CabeceraPerfil(usuario: Usuario?) {
                 }
                 Spacer(Modifier.height(6.dp))
                 EtiquetaNeon(
-                    texto = "CLIENTE",
+                    texto = stringResource(R.string.perfil_rol_cliente),
                     colorTexto = Cian,
                     colorFondo = FondoCampo
                 )
@@ -191,13 +193,17 @@ private fun FilaReserva(reserva: Reserva, historial: Boolean) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "${reserva.unidades} ${if (reserva.unidades == 1) "artículo" else "artículos"} · " +
-                            reserva.total.comoPesos(),
+                    text = if (reserva.unidades == 1) {
+                        stringResource(R.string.perfil_item_uno, reserva.unidades, reserva.total.comoPesos())
+                    } else {
+                        stringResource(R.string.perfil_item_varios, reserva.unidades, reserva.total.comoPesos())
+                    },
                     color = TextoClaro,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
                 )
                 Text(
-                    text = fechaLegible(reserva.fecha),
+                    text = reserva.fecha?.let { FORMATO_FECHA.format(it) }
+                        ?: stringResource(R.string.perfil_fecha_pendiente),
                     color = TextoSecundario,
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp)
                 )
@@ -218,13 +224,11 @@ private fun FilaReserva(reserva: Reserva, historial: Boolean) {
     }
 }
 
-private fun fechaLegible(fecha: Date?): String =
-    if (fecha == null) "Fecha pendiente" else FORMATO_FECHA.format(fecha)
-
+@Composable
 private fun etiquetaEstado(estado: String): String = when (estado) {
-    Reserva.ESTADO_PENDIENTE -> "Por preparar"
-    Reserva.ESTADO_PREPARADO -> "Listo para recoger"
-    Reserva.ESTADO_ENTREGADO -> "Entregado"
+    Reserva.ESTADO_PENDIENTE -> stringResource(R.string.estado_por_preparar)
+    Reserva.ESTADO_PREPARADO -> stringResource(R.string.estado_listo_recoger)
+    Reserva.ESTADO_ENTREGADO -> stringResource(R.string.estado_entregado)
     else -> estado
 }
 

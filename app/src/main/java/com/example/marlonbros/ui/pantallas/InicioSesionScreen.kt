@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.AuthViewModel
 import com.example.marlonbros.datos.Usuario
 import com.example.marlonbros.ui.componentes.BotonDegradado
@@ -96,7 +98,10 @@ fun InicioSesionScreen(
                     .border(1.dp, BordeTarjeta, formaTarjeta)
             ) {
                 PestanasNeon(
-                    pestanas = listOf("Iniciar Sesión", "Registrarse"),
+                    pestanas = listOf(
+                        stringResource(R.string.sesion_iniciar),
+                        stringResource(R.string.sesion_registrarse)
+                    ),
                     seleccionada = 0,
                     onSeleccionar = { if (it == 1 && !estado.cargando) onRegistrarse() }
                 )
@@ -105,7 +110,7 @@ fun InicioSesionScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     CampoNeon(
-                        etiqueta = "CORREO ELECTRÓNICO",
+                        etiqueta = stringResource(R.string.sesion_correo),
                         valor = correo,
                         onValorChange = {
                             correo = it
@@ -120,7 +125,7 @@ fun InicioSesionScreen(
                     )
                     Spacer(Modifier.height(22.dp))
                     CampoNeon(
-                        etiqueta = "CONTRASEÑA",
+                        etiqueta = stringResource(R.string.sesion_contrasena),
                         valor = contrasena,
                         onValorChange = {
                             contrasena = it
@@ -140,7 +145,7 @@ fun InicioSesionScreen(
                         modifier = Modifier.align(Alignment.End)
                     ) {
                         Text(
-                            text = "¿Olvidaste tu contraseña?",
+                            text = stringResource(R.string.sesion_olvido),
                             color = Cian,
                             style = MaterialTheme.typography.labelMedium
                         )
@@ -166,7 +171,7 @@ fun InicioSesionScreen(
                         )
                     } else {
                         BotonDegradado(
-                            texto = "CONECTAR",
+                            texto = stringResource(R.string.sesion_conectar),
                             onClick = {
                                 authViewModel.iniciarSesion(
                                     correo = correo,
@@ -191,7 +196,7 @@ fun InicioEmpleadoScreen(
     onRegistrarse: () -> Unit = {},
     onOlvideContrasena: () -> Unit = {}
 ) = InicioSesionScreen(
-    subtitulo = "PRECISION IN MOTION",
+    subtitulo = stringResource(R.string.sesion_subtitulo_empleado),
     rolEsperado = Usuario.ROL_TRABAJADOR,
     authViewModel = authViewModel,
     onLoginExitoso = onLoginExitoso,
@@ -206,7 +211,7 @@ fun InicioClienteScreen(
     onRegistrarse: () -> Unit = {},
     onOlvideContrasena: () -> Unit = {}
 ) = InicioSesionScreen(
-    subtitulo = "CLIENTE",
+    subtitulo = stringResource(R.string.sesion_subtitulo_cliente),
     rolEsperado = Usuario.ROL_CLIENTE,
     authViewModel = authViewModel,
     onLoginExitoso = onLoginExitoso,

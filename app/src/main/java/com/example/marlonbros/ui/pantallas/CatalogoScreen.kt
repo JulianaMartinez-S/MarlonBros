@@ -41,12 +41,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.marlonbros.R
 import com.example.marlonbros.datos.Producto
 import com.example.marlonbros.datos.comoPesos
 import com.example.marlonbros.ui.componentes.BotonCompacto
@@ -63,8 +65,6 @@ import com.example.marlonbros.ui.theme.RojoAlerta
 import com.example.marlonbros.ui.theme.RojoAlertaFondo
 import com.example.marlonbros.ui.theme.TextoClaro
 import com.example.marlonbros.ui.theme.TextoSecundario
-
-private val OpcionesOrden = listOf("Relevancia", "Precio: menor a mayor", "Precio: mayor a menor")
 
 /**
  * Catálogo del cliente: destacado, promociones, filtros por categoría, orden y cuadrícula.
@@ -106,7 +106,7 @@ fun CatalogoContenido(
     ) {
         if (cargando) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Mensaje("Cargando catálogo…")
+                Mensaje(stringResource(R.string.cat_cargando))
             }
         }
         if (error != null) {
@@ -121,8 +121,8 @@ fun CatalogoContenido(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Mensaje("Aún no hay productos en el catálogo.")
-                    BotonCompacto("CARGAR PRODUCTOS DE EJEMPLO", onSembrarDemo)
+                    Mensaje(stringResource(R.string.cat_vacio))
+                    BotonCompacto(stringResource(R.string.cat_cargar_ejemplo), onSembrarDemo)
                 }
             }
         }
@@ -145,7 +145,7 @@ fun CatalogoContenido(
         if (mostrados.size < filtrados.size) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
-                    BotonContorno("Cargar Más Juegos", onCargarMas)
+                    BotonContorno(stringResource(R.string.cat_cargar_mas), onCargarMas)
                 }
             }
         }
@@ -204,7 +204,7 @@ private fun Lanzamiento(modifier: Modifier, producto: Producto, onReservar: () -
             .padding(20.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        EtiquetaNeon("GRAN LANZAMIENTO", Cian, Cian.copy(alpha = 0.15f))
+        EtiquetaNeon(stringResource(R.string.cat_gran_lanzamiento), Cian, Cian.copy(alpha = 0.15f))
         Spacer(Modifier.height(12.dp))
         Text(
             text = producto.nombre,
@@ -213,13 +213,17 @@ private fun Lanzamiento(modifier: Modifier, producto: Producto, onReservar: () -
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "Disponible en ${producto.plataforma} por ${producto.precio.comoPesos()}. Resérvalo ahora en Marlon Bros.",
+            text = stringResource(
+                R.string.cat_disponible_en,
+                producto.plataforma,
+                producto.precio.comoPesos()
+            ),
             color = TextoClaro.copy(alpha = 0.75f),
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(Modifier.height(16.dp))
         BotonCompacto(
-            texto = "RESERVAR AHORA",
+            texto = stringResource(R.string.cat_reservar_ahora),
             onClick = onReservar,
             icono = IconosMarlon.FlechaAdelante,
             iconoAlFinal = true
@@ -239,19 +243,19 @@ private fun PromoRpg(modifier: Modifier, onClick: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "TOP VENTAS",
+            text = stringResource(R.string.cat_top_ventas),
             color = Lila,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp)
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Juegos RPG",
+            text = stringResource(R.string.cat_juegos_rpg),
             color = TextoClaro,
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = "Ver Colección ›",
+            text = stringResource(R.string.cat_ver_coleccion),
             color = TextoClaro,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp)
         )
@@ -271,13 +275,13 @@ private fun PromoIndies(modifier: Modifier, onClick: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Indies Destacados",
+            text = stringResource(R.string.cat_indies),
             color = Cian,
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "Descubre joyas ocultas y nuevas aventuras.",
+            text = stringResource(R.string.cat_indies_desc),
             color = TextoSecundario,
             style = MaterialTheme.typography.bodySmall
         )
@@ -321,7 +325,7 @@ private fun ChipCategoria(texto: String, activo: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Text(
-            text = texto,
+            text = if (texto == "Todos") stringResource(R.string.cat_todos) else texto,
             color = if (activo) Cian else TextoClaro,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp)
         )
@@ -331,6 +335,11 @@ private fun ChipCategoria(texto: String, activo: Boolean, onClick: () -> Unit) {
 @Composable
 private fun SelectorOrden(orden: Int, onOrden: (Int) -> Unit) {
     var abierto by remember { mutableStateOf(false) }
+    val opcionesOrden = listOf(
+        stringResource(R.string.orden_relevancia),
+        stringResource(R.string.orden_precio_asc),
+        stringResource(R.string.orden_precio_desc)
+    )
     val forma = RoundedCornerShape(10.dp)
     Box {
         Row(
@@ -343,7 +352,7 @@ private fun SelectorOrden(orden: Int, onOrden: (Int) -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = OpcionesOrden[orden],
+                text = opcionesOrden[orden],
                 color = TextoClaro,
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp)
             )
@@ -351,7 +360,7 @@ private fun SelectorOrden(orden: Int, onOrden: (Int) -> Unit) {
             Icon(IconosMarlon.FlechaAbajo, null, tint = TextoClaro, modifier = Modifier.size(18.dp))
         }
         DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
-            OpcionesOrden.forEachIndexed { indice, opcion ->
+            opcionesOrden.forEachIndexed { indice, opcion ->
                 DropdownMenuItem(
                     text = { Text(opcion) },
                     onClick = {
@@ -383,7 +392,7 @@ private fun TarjetaJuego(juego: Producto, onAgregar: (Producto) -> Unit) {
             )
             if (agotado) {
                 EtiquetaNeon(
-                    texto = "AGOTADO",
+                    texto = stringResource(R.string.cat_agotado),
                     colorTexto = RojoAlerta,
                     colorFondo = RojoAlertaFondo,
                     modifier = Modifier.padding(8.dp)
@@ -448,7 +457,7 @@ private fun TarjetaJuego(juego: Producto, onAgregar: (Producto) -> Unit) {
                 ) {
                     Icon(
                         IconosMarlon.Carrito,
-                        contentDescription = "Añadir ${juego.nombre} al carrito",
+                        contentDescription = stringResource(R.string.cat_anadir_carrito, juego.nombre),
                         tint = if (agotado) TextoSecundario else Cian,
                         modifier = Modifier.size(20.dp)
                     )
